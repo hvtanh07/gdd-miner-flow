@@ -1036,7 +1036,7 @@ function view(l){
       t(`Any color can go in any car. In the screenshot one car holds bricks of many colors.`,`Gạch màu nào cũng bỏ được vào toa nào. Trong ảnh có một toa chứa gạch nhiều màu.`),
       t(`Bricks per car: about 20 (exact value in config). Which car fills first: TBD.`,`Số gạch mỗi toa: khoảng 20 viên (số chính xác theo config). Toa nào được chất trước: TBD.`),
       t(`All 3 cars full: the train leaves and a new empty train arrives.`,`Cả 3 toa đầy: xe lửa rời đi và một xe lửa trống tới.`),
-      t(`What miners do while no train is there: TBD.`,`Thợ mỏ làm gì khi chưa có xe lửa: TBD.`)
+      t(`A new train always comes, so miners never run out of room for bricks. While the next train rolls in, miners with a brick wait at the track and load it once the train stops.`,`Xe lửa mới luôn được đưa vào, nên thợ mỏ không bao giờ hết chỗ để gạch. Trong lúc xe mới đang chạy tới, thợ mỏ đang cầm gạch đứng chờ ở đường ray và chất gạch khi xe dừng lại.`)
     ]))+
     ent(nm('HUD','HUD'),ul([
       t(`Top: star counter, level number, game speed button.`,`Phía trên: số sao, số màn, nút tốc độ chơi.`),
@@ -1483,7 +1483,8 @@ function view(l){
       ent(t('Core rules','Luật chơi chính'),ul([
         t(`Lose condition set: slots full and no reachable brick matches any cart in the slots.`,`Chốt điều kiện thua: slot đầy và không còn gạch lấy được trùng màu với xe trên slot.`),
         t(`A cart with no reachable brick keeps its miners inside and stays stuck in its slot.`,`Xe không có gạch lấy được thì giữ thợ mỏ bên trong và kẹt trên slot.`),
-        t(`Slot count comes from the level config. About 20 bricks per train car.`,`Số slot theo config của màn. Mỗi toa chứa khoảng 20 viên gạch.`)
+        t(`Slot count comes from the level config. About 20 bricks per train car.`,`Số slot theo config của màn. Mỗi toa chứa khoảng 20 viên gạch.`),
+        t(`A new train always comes in. Between trains, miners only wait for it to arrive.`,`Xe lửa mới luôn được đưa vào. Giữa hai chuyến, thợ mỏ chỉ chờ xe mới tới.`)
       ])))+
     day(t('3 Dec 2026, miner theme','03/12/2026, chủ đề khai mỏ'),
       ent(t('Theme','Chủ đề'),ul([
