@@ -1213,7 +1213,7 @@ function view(l){
         t(`Turned off: the timer stops counting. The time left stays for later.`,`Khi tắt: đồng hồ dừng đếm. Thời gian còn lại được giữ cho lần sau.`),
         t(`End of level: once every cart has been sent to the slots, Speed up turns on by itself so the level finishes faster.`,`Cuối màn: khi mọi xe đã được gửi lên slot, Speed up tự bật để màn kết thúc nhanh hơn.`),
         t(`This end-of-level Speed up is free. It does not count toward the 20 minutes, and it works even when the timer is at 0.`,`Speed up cuối màn này là miễn phí. Không tính vào 20 phút, và vẫn chạy khi đồng hồ đã về 0.`),
-        t(`Reset time (device time or server time): TBD.`,`Giờ reset (theo giờ máy hay giờ server): TBD.`)
+        t(`The 20 minutes reset at the start of each new day, by device time.`,`20 phút được reset khi sang ngày mới, theo giờ trên máy.`)
       ]))+`<p class="note">${t(`Remote config: <code>speed_up_daily_minutes</code>, <code>speed_up_multiplier</code>.`,`Cấu hình từ xa: <code>speed_up_daily_minutes</code>, <code>speed_up_multiplier</code>.`)}</p>`)+
 
     sys(nm('Revive','Hồi sinh'),
@@ -1320,7 +1320,7 @@ function view(l){
       t(`The carts clear and their slots free up.`,`Các xe đó biến mất và slot trống lại.`),
       t(`Helps when carts are stuck because their color has no reachable brick.`,`Giúp khi xe bị kẹt vì màu của chúng không còn gạch lấy được.`),
       t(`Fewer than 3 carts in the slots: every cart left in the slots clears.`,`Trên slot có ít hơn 3 xe: xóa hết mọi xe còn lại trên slot.`)
-    ]),unlockB('TBD'),demo('mRemove',t('The player uses Remove. The 3 fullest carts empty out at once and free their slots.','Người chơi dùng Remove. 3 xe nhiều thợ mỏ nhất cho thợ mỏ ra hết cùng lúc và trả lại slot.')))+
+    ]),unlockB(12),demo('mRemove',t('The player uses Remove. The 3 fullest carts empty out at once and free their slots.','Người chơi dùng Remove. 3 xe nhiều thợ mỏ nhất cho thợ mỏ ra hết cùng lúc và trả lại slot.')))+
     ent(N.bo3,ul([
       t(`The player taps a brick to pick its color. Every brick of that color on the wall clears, reachable or not.`,`Người chơi chạm một viên gạch để chọn màu của nó. Mọi viên gạch màu đó trên tường đều bị xóa, kể cả gạch chưa lấy được.`),
       t(`Every cart of that color clears too, in the slots and in the queues. Their slots free up and their columns move up.`,`Mọi xe mỏ màu đó cũng bị xóa, cả trên slot lẫn trong hàng. Slot của chúng trống lại và cột của chúng dồn lên.`),
@@ -1382,7 +1382,7 @@ function view(l){
     [t('Booster','Công cụ'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn'),t('Free boosters','Số lượt tặng')],
     [
       [N.bo1,popup('Pick any Box from queue','Chọn bất kỳ xe nào trong hàng'),lvl(9),lvl(3)],
-      [N.bo2,popup('Send out the 3 fullest carts','Cho 3 xe nhiều thợ mỏ nhất ra hết'),lvl('TBD'),lvl(3)],
+      [N.bo2,popup('Send out the 3 fullest carts','Cho 3 xe nhiều thợ mỏ nhất ra hết'),lvl(12),lvl(3)],
       [N.bo3,popup('Clear all tiles of the selected color.','Xóa mọi gạch của màu đã chọn.'),lvl(16),lvl(3)]
     ]);
 
@@ -1391,12 +1391,12 @@ function view(l){
     [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE'],
     [7,P.hidden,'elem','elements-mechanics'],
     [9,P.bo1,'boost','booster-mechanics'],
+    [12,P.bo2,'boost','booster-mechanics'],
     [12,P.linked,'elem','elements-mechanics'],
     [16,P.bo3,'boost','booster-mechanics'],
     [17,P.lockedCart,'elem','elements-mechanics'],
     [22,P.lockedSlot,'elem','elements-mechanics'],
-    [27,P.blockQueue,'elem','elements-mechanics'],
-    ['TBD',P.bo2,'boost','booster-mechanics']
+    [27,P.blockQueue,'elem','elements-mechanics']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1668,6 +1668,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('4 Dec 2026, Speed up reset and Remove level','04/12/2026, reset Speed up và màn Remove'),
+      ent(t('Rules and boosters','Luật chơi và booster'),ul([
+        t(`Speed up resets each new day by device time.`,`Speed up reset khi sang ngày mới, theo giờ trên máy.`),
+        t(`Remove unlocks at level 12. Updated 2.4 and the unlock order.`,`Remove mở ở màn 12. Cập nhật mục 2.4 và thứ tự mở khóa.`)
+      ])))+
     day(t('4 Dec 2026, element unlock levels','04/12/2026, màn mở khóa yếu tố'),
       ent(t('Elements','Yếu tố đặc biệt'),ul([
         t(`Unlock levels: Hidden Cart 7, Linked Carts 12, Locked Cart 17, Locked Slot 22, Blocked Queue 27.`,`Màn mở khóa: Xe mỏ ẩn 7, Xe mỏ nối nhau 12, Xe mỏ bị khóa 17, Slot bị khóa 22, Cột bị chặn 27.`),
