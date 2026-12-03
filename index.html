@@ -1254,7 +1254,6 @@ function view(l){
     `<button type="button" class="demo-btn" aria-pressed="false" aria-label="${esc(ui.pauseDemo)}"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg></button></div>`+
     `<figcaption>${cp}</figcaption></figure>`:'';};
   /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')) */
-  /* Unlock levels: no config yet, so TBD. */
   B['elements-mechanics']=
     ent(N.hidden,ul([
       t(`A mine cart in a column with a gray cover and a “?” mark. Its color and number are hidden.`,
@@ -1267,7 +1266,7 @@ function view(l){
         `Đã hiện rồi thì xe chạy như xe thường. Xe không ẩn lại.`),
       t(`The challenge: the player cannot plan around a color they cannot see.`,
         `Cái khó: người chơi không lên kế hoạch được cho màu mình chưa thấy.`)
-    ]),unlock('TBD'),demo('hidden',t('The cart in front leaves, the hidden cart moves up and shows its color.','Xe đầu rời đi, xe mỏ ẩn dồn lên và hiện màu.')))+
+    ]),unlock(7),demo('hidden',t('The cart in front leaves, the hidden cart moves up and shows its color.','Xe đầu rời đi, xe mỏ ẩn dồn lên và hiện màu.')))+
     ent(N.linked,ul([
       t(`Two mine carts in two columns side by side, joined by a chain. Each keeps its own color and number.`,
         `Hai xe mỏ ở hai cột nằm cạnh nhau, nối với nhau bằng một sợi xích. Mỗi xe giữ màu và con số riêng.`),
@@ -1281,7 +1280,7 @@ function view(l){
         `Lên slot rồi thì chạy như xe thường: mỗi xe cho thợ mỏ của mình đi ra và rời đi khi về 0.`),
       t(`Level design: the chain only joins carts in two columns side by side. It never skips a column, and never joins two carts in the same column.`,
         `Thiết kế màn: xích chỉ nối xe ở hai cột nằm cạnh nhau. Không bao giờ nối hai xe có một cột ở giữa, cũng không nối hai xe cùng một cột.`)
-    ]),unlock('TBD'),demo('linked',t('Both linked carts reach the front, the chain breaks and both roll up.','Hai xe nối nhau cùng lên đầu cột, xích đứt và cả hai chạy lên slot.')))+
+    ]),unlock(12),demo('linked',t('Both linked carts reach the front, the chain breaks and both roll up.','Hai xe nối nhau cùng lên đầu cột, xích đứt và cả hai chạy lên slot.')))+
     ent(N.lockedCart,ul([
       t(`A mine cart with a padlock and a counter.`,`Một xe mỏ có ổ khóa và một bộ đếm.`),
       t(`The counter starts only when the cart becomes the front cart of its column.`,`Bộ đếm chỉ bắt đầu khi xe lên làm xe đầu của cột.`),
@@ -1289,21 +1288,21 @@ function view(l){
       t(`While the counter is above 0, the cart cannot be tapped and blocks its column.`,`Khi bộ đếm còn trên 0, xe không chạm được và chặn cả cột.`),
       t(`At 0 the lock opens. The player can tap it and send it to a slot like a normal cart.`,`Về 0 thì khóa mở. Người chơi chạm được và gửi xe lên slot như xe thường.`),
       t(`Counter value: set per cart in the level config.`,`Số trên bộ đếm: đặt cho từng xe trong config của màn.`)
-    ]),unlock('TBD'),demo('lockedBox',t('Two carts are sent from the other column. The counter hits 0 and the locked cart can go up.','Hai xe ở cột bên kia được gửi lên. Bộ đếm về 0 và xe bị khóa được đi lên.')))+
+    ]),unlock(17),demo('lockedBox',t('Two carts are sent from the other column. The counter hits 0 and the locked cart can go up.','Hai xe ở cột bên kia được gửi lên. Bộ đếm về 0 và xe bị khóa được đi lên.')))+
     ent(N.lockedSlot,ul([
       t(`A slot with a padlock and a counter. No cart can go into it.`,`Một slot có ổ khóa và một bộ đếm. Không xe nào vào được slot này.`),
       t(`Same counter as Locked Cart: each cart the player sends to a slot takes 1 off.`,`Bộ đếm giống Xe mỏ bị khóa: mỗi xe người chơi gửi lên slot thì giảm 1.`),
       t(`Carts skip the locked slot and take the next empty one.`,`Xe bỏ qua slot bị khóa và vào slot trống kế tiếp.`),
       t(`At 0 the lock opens and it works as a normal empty slot.`,`Về 0 thì khóa mở và slot chạy như slot trống bình thường.`),
       t(`Which slot is locked and its counter value: set in the level config.`,`Slot nào bị khóa và số trên bộ đếm: đặt trong config của màn.`)
-    ]),unlock('TBD'),demo('lockedSlot',t('Carts skip the locked slot. After 2 carts are sent, the lock opens.','Xe bỏ qua slot bị khóa. Sau khi gửi 2 xe, khóa mở.')))+
+    ]),unlock(22),demo('lockedSlot',t('Carts skip the locked slot. After 2 carts are sent, the lock opens.','Xe bỏ qua slot bị khóa. Sau khi gửi 2 xe, khóa mở.')))+
     ent(N.blockQueue,ul([
       t(`Two cart columns take turns being blocked. A blocker covers one column and shows a counter.`,`Hai cột xe thay phiên nhau bị chặn. Một tấm chặn che một cột và hiện bộ đếm.`),
       t(`The blocked column cannot be tapped. The other column plays as normal.`,`Cột bị chặn không chạm được. Cột còn lại chơi bình thường.`),
       t(`Each cart the player sends to a slot takes 1 off the counter.`,`Mỗi xe người chơi gửi lên slot thì bộ đếm giảm 1.`),
       t(`At 0 the blocker moves to the other column and the counter resets.`,`Về 0 thì tấm chặn chuyển sang cột bên kia và bộ đếm reset.`),
       t(`Which 2 columns and the counter value: set in the level config.`,`Hai cột nào và số trên bộ đếm: đặt trong config của màn.`)
-    ]),unlock('TBD'),demo('blockQueue',t('The blocker counts down as carts are sent, then moves to the next column.','Tấm chặn đếm ngược khi xe được gửi lên, rồi chuyển sang cột bên cạnh.')));
+    ]),unlock(27),demo('blockQueue',t('The blocker counts down as carts are sent, then moves to the next column.','Tấm chặn đếm ngược khi xe được gửi lên, rồi chuyển sang cột bên cạnh.')));
 
   /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')) */
   B['booster-mechanics']=
@@ -1371,11 +1370,11 @@ function view(l){
   B['element-tutorial']=table(t('Element tutorial','Hướng dẫn yếu tố đặc biệt'),
     [t('Element','Yếu tố'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn')],
     [
-      [N.hidden,popup('This cart hides its color<br>until it reaches the front.','Xe này ẩn màu<br>cho tới khi lên đầu cột.'),lvl('TBD')],
-      [N.linked,popup('Linked carts go together.<br>Bring both to the front!','Hai xe nối nhau đi cùng nhau.<br>Đưa cả hai lên đầu cột!'),lvl('TBD')],
-      [N.lockedCart,popup('Send other carts<br>to unlock this one.','Gửi các xe khác lên<br>để mở khóa xe này.'),lvl('TBD')],
-      [N.lockedSlot,popup('This slot opens<br>after you send more carts.','Slot này sẽ mở<br>sau khi bạn gửi thêm xe.'),lvl('TBD')],
-      [N.blockQueue,popup('The blocker switches sides<br>when the counter hits 0.','Tấm chặn đổi bên<br>khi bộ đếm về 0.'),lvl('TBD')]
+      [N.hidden,popup('Move the cart in front<br>to reveal its color.','Đưa xe phía trước đi<br>để hiện màu của nó.'),lvl(7)],
+      [N.linked,popup('Bring both carts to the front<br>to send them together.','Đưa cả hai xe lên đầu cột<br>để gửi đi cùng lúc.'),lvl(12)],
+      [N.lockedCart,popup('Send other carts<br>to unlock this cart.','Gửi các xe khác<br>để mở khóa xe này.'),lvl(17)],
+      [N.lockedSlot,popup('Send carts<br>to unlock the slot.','Gửi xe lên<br>để mở khóa slot.'),lvl(22)],
+      [N.blockQueue,popup('Send carts to switch<br>which column is open.','Gửi xe lên để đổi<br>cột đang mở.'),lvl(27)]
     ]);
 
   /* PER GAME: one row per booster */
@@ -1390,11 +1389,14 @@ function view(l){
   /* PER GAME: every element and booster with its unlock level, sorted by level */
   const stops=[
     [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE'],
+    [7,P.hidden,'elem','elements-mechanics'],
     [9,P.bo1,'boost','booster-mechanics'],
+    [12,P.linked,'elem','elements-mechanics'],
     [16,P.bo3,'boost','booster-mechanics'],
-    ['TBD',P.bo2,'boost','booster-mechanics'],
-    ['TBD',P.hidden,'elem','elements-mechanics'],['TBD',P.linked,'elem','elements-mechanics'],
-    ['TBD',P.lockedCart,'elem','elements-mechanics'],['TBD',P.lockedSlot,'elem','elements-mechanics'],['TBD',P.blockQueue,'elem','elements-mechanics']
+    [17,P.lockedCart,'elem','elements-mechanics'],
+    [22,P.lockedSlot,'elem','elements-mechanics'],
+    [27,P.blockQueue,'elem','elements-mechanics'],
+    ['TBD',P.bo2,'boost','booster-mechanics']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1666,6 +1668,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('4 Dec 2026, element unlock levels','04/12/2026, màn mở khóa yếu tố'),
+      ent(t('Elements','Yếu tố đặc biệt'),ul([
+        t(`Unlock levels: Hidden Cart 7, Linked Carts 12, Locked Cart 17, Locked Slot 22, Blocked Queue 27.`,`Màn mở khóa: Xe mỏ ẩn 7, Xe mỏ nối nhau 12, Xe mỏ bị khóa 17, Slot bị khóa 22, Cột bị chặn 27.`),
+        t(`Rewrote the element tutorial popups to be shorter. Updated the unlock order.`,`Viết lại popup hướng dẫn yếu tố cho ngắn gọn hơn. Cập nhật thứ tự mở khóa.`)
+      ])))+
     day(t('4 Dec 2026, lock elements and TBD answers','04/12/2026, yếu tố khóa và trả lời TBD'),
       ent(t('Elements','Yếu tố đặc biệt'),ul([
         t(`Added Locked Cart, Locked Slot and Blocked Queue. Their counters go down by 1 for each cart sent to a slot.`,`Thêm Xe mỏ bị khóa, Slot bị khóa và Cột bị chặn. Bộ đếm giảm 1 cho mỗi xe gửi lên slot.`),
