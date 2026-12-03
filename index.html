@@ -759,6 +759,47 @@ const DEMOS={
       ['.mg','opacity',[[0,1],[2.55,1],[2.7,0]]],
       ...puffTracks(2.4),
       ['.nq','transform',[[3.3,T(0,0)],[4.0,T(0,-96)]]]
+    ]},
+  /* ----- Miner Flow booster demos ----- */
+  mPickup:{D:5.6, /* tap any cart in a queue, even deep: it rolls straight to a slot */
+    svg:()=>dslots(12)+mcart(20,14,'f1',6)+
+      mcart(40,74,'f2',4)+mcart(40,110,'f8',3)+mcart(40,146,'f1',5)+
+      mcart(126,74,'f8',2)+mcart(126,110,BROWN,5)+
+      `<g class="pk">${mcart(126,146,'f2',3)}</g>`+tap(143,161),
+    tracks:()=>[
+      ...tapTracks(.7),
+      ['.pk','transform',[[1.1,T(0,0)],[1.4,T(0,-6)],[2.2,T(-64,-132)]]]
+    ]},
+  mRemove:{D:6, /* the 3 carts stuck in the slots clear at once and free their slots */
+    svg:()=>dslots(12)+
+      [[20,'f1',6],[62,'f8',4],[104,BROWN,5]].map(([x,f,n],i)=>`<g class="rs rs${i}" style="transform-box:fill-box;transform-origin:center">${mcart(x,14,f,n)}</g>`).join('')+
+      [[38,30],[80,30],[122,30]].map(([x,y])=>puff(x,y)).join('')+
+      `<g class="qa">${mcart(40,74,'f2',3)}</g><g class="qb">${mcart(40,110,'f8',2)}</g>`+mcart(126,74,'f1',4)+mcart(126,110,BROWN,3)+
+      `<circle cx="100" cy="166" r="15" fill="#E5484D"/><path d="M93 159l14 14M107 159l-14 14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`+tap(100,166),
+    tracks:()=>[
+      ...tapTracks(.7),
+      ['.rs','transform',[[1.1,'scale(1)'],[1.3,'scale(1.12)'],[1.6,'scale(.2)']]],
+      ['.rs','opacity',[[0,1],[1.45,1],[1.6,0]]],
+      ...puffTracks(1.3),
+      ['.qa','transform',[[2.6,T(0,0)],[3.3,T(-20,-60)]]],
+      ['.qb','transform',[[3.5,T(0,0)],[3.9,T(0,-36)]]]
+    ]},
+  mTornado:{D:6.4, /* tap a color: every brick, slot cart and queue cart of that color clears */
+    svg:()=>{
+      let w='';
+      for(let r=0;r<3;r++)for(let c=0;c<10;c++){
+        const red=(r+c)%3===0,x=22+c*16,y=6+r*12,f=red?'f1':(c<5?'f8':BROWN);
+        w+=`<rect ${f.startsWith('f')?`class="${f}${red?' rb':''}"`:`fill="${f}"`} x="${x}" y="${y}" width="14.5" height="10.5" rx="2"${red?' style="transform-box:fill-box;transform-origin:center"':''}/>`;
+      }
+      return w+dslots(52)+`<g class="rd" style="transform-box:fill-box;transform-origin:center">${mcart(20,54,'f1',4)}</g>`+mcart(62,54,'f2',5)+
+        `<g class="rd" style="transform-box:fill-box;transform-origin:center">${mcart(40,110,'f1',3)}</g><g class="qa">${mcart(40,146,'f2',2)}</g>`+
+        mcart(126,110,'f8',4)+mcart(126,146,BROWN,3)+tap(29,23);
+    },
+    tracks:()=>[
+      ...tapTracks(.7),
+      ['.rb','transform',[[1.1,'rotate(0deg) scale(1)'],[1.9,'rotate(300deg) scale(0)']]],
+      ['.rd','transform',[[1.3,'rotate(0deg) scale(1)'],[2.0,'rotate(240deg) scale(0)']]],
+      ['.qa','transform',[[2.3,T(0,0)],[2.8,T(0,-36)]]]
     ]}
 };
 /* Miner Flow play screen: A brick wall, B brick train, C miners, D slots, E mine cart queues.
@@ -776,6 +817,12 @@ const SLOT2=[112,252];
 const CAR3X=164,CAR_Y=172;
 const DROP=[0,1,2,3].map(i=>[CAR3X+8+i*11+5,CAR_Y]);
 const TRAIN_OUT=6.2,TRAIN_IN=7.5;
+function mcart(x,y,fill,n){
+  return `<rect ${fl(fill)} x="${x}" y="${y+4}" width="${BW}" height="${BH-8}" rx="6"/><rect class="lip" x="${x}" y="${y+4}" width="${BW}" height="${BH-8}" rx="6"/>`+
+         `<rect ${fl(fill)} x="${x}" y="${y+4}" width="${BW}" height="${BH-11}" rx="6"/><rect fill="#4B5160" x="${x-1}" y="${y}" width="${BW+2}" height="6" rx="2.5"/>`+
+         `<circle fill="#2B2F3A" cx="${x+8}" cy="${y+BH-3}" r="3.6"/><circle fill="#2B2F3A" cx="${x+BW-8}" cy="${y+BH-3}" r="3.6"/>`+
+         (n!=null?`<text class="bn sm" x="${x+BW/2}" y="${y+4+(BH-11)/2}" dy=".35em">${n}</text>`:'');
+}
 function fl(f){return f.startsWith('f')?`class="${f}"`:`fill="${f}"`;}
 function cartSVG(x,y,w,h,fill,n){
   return `<rect ${fl(fill)} x="${x}" y="${y+5}" width="${w}" height="${h-13}" rx="7"/><rect class="lip" x="${x}" y="${y+5}" width="${w}" height="${h-13}" rx="7"/>`+
@@ -960,9 +1007,9 @@ function view(l){
   const ph=(en,v)=>`<span class="ph">${t(en,v)}</span>`;
 
   /* names reused across sections: rename to the game's elements and boosters, add or remove keys as needed */
-  /* Miner Flow has no elements or boosters yet: 1.4, 1.5, 2.3, 2.4, 3.3 and 3.4 stay empty until the team adds them */
-  const N={};
-  const P={};
+  /* Miner Flow has no elements yet: 1.4, 2.3 and 3.3 stay empty until the team adds them. Boosters: Pick Up, Remove, Tornado. */
+  const N={bo1:nm('Pick Up','Pick Up'),bo2:nm('Remove','Remove'),bo3:nm('Tornado','Tornado')};
+  const P={bo1:'Pick Up',bo2:'Remove',bo3:'Tornado'};
   const later=`<p class="sec-intro">${t('Not designed yet. To be added later.','Chưa có. Sẽ bổ sung sau.')}</p>`;
 
   const B={};
@@ -1158,7 +1205,7 @@ function view(l){
         ],'compact'))+
       panel(t('On revive','Khi hồi sinh'),ul([
         t(`Continue from where it stopped. No restart, no life lost.`,`Chơi tiếp từ chỗ dừng. Không chơi lại, không mất tim.`),
-        t(`What the revive clears to free the player: TBD (no booster yet).`,`Hồi sinh gỡ gì để người chơi đi tiếp: TBD (chưa có booster).`),
+        t(`What the revive clears to free the player: TBD.`,`Hồi sinh gỡ gì để người chơi đi tiếp: TBD.`),
         t(`Revive count and price reset on a new attempt.`,`Số lần và giá hồi sinh tính lại khi bắt đầu lượt mới.`),
         t(`Ad or purchase fails: back to the popup.`,`Quảng cáo hoặc giao dịch lỗi: quay lại popup.`)
       ])));
@@ -1183,8 +1230,26 @@ function view(l){
   /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')). Empty for now. */
   B['elements-mechanics']=later;
 
-  /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')). Empty for now. */
-  B['booster-mechanics']=later;
+  /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')) */
+  B['booster-mechanics']=
+    ent(N.bo1,ul([
+      t(`The player picks any mine cart in the queues, not only a front one.`,`Người chơi chọn bất kỳ xe mỏ nào trong các hàng, không chỉ xe đầu.`),
+      t(`The cart rolls straight to the leftmost empty slot and works like a normal cart. Its column closes the gap.`,`Xe chạy thẳng lên slot trống ngoài cùng bên trái và hoạt động như xe bình thường. Cột của nó dồn lại chỗ trống.`),
+      t(`Needs an empty slot. All slots full: TBD.`,`Cần có slot trống. Khi hết slot: TBD.`),
+      t(`Animation: a claw comes down, grabs the cart and drops it in the slot. Popup: “Pick any Box from queue”.`,`Hiệu ứng: móng gắp hạ xuống, gắp xe và thả vào slot. Popup: “Pick any Box from queue”.`)
+    ]),unlockB(9),demo('mPickup',t('The player taps a cart deep in a queue. It rolls straight to a free slot.','Người chơi chạm một xe nằm sâu trong hàng. Xe chạy thẳng lên slot trống.')))+
+    ent(N.bo2,ul([
+      t(`Clears the 3 mine carts in the slots at once and frees those slots.`,`Xóa cùng lúc 3 xe mỏ trên slot và trả lại các slot đó.`),
+      t(`Helps when carts are stuck because their color has no reachable brick.`,`Giúp khi xe bị kẹt vì màu của chúng không còn gạch lấy được.`),
+      t(`Which 3 carts when more than 3 slots are full: TBD. Fewer than 3 carts: TBD.`,`Chọn 3 xe nào khi có hơn 3 slot đầy: TBD. Ít hơn 3 xe: TBD.`),
+      t(`What happens to the miners and bricks those carts had not used yet: TBD.`,`Thợ mỏ và gạch mà các xe đó chưa dùng hết sẽ ra sao: TBD.`)
+    ]),unlockB('TBD'),demo('mRemove',t('The player uses Remove. The 3 carts in the slots clear and the slots free up.','Người chơi dùng Remove. 3 xe trên slot biến mất và slot trống lại.')))+
+    ent(N.bo3,ul([
+      t(`The player picks a color. Every brick of that color on the wall clears, reachable or not.`,`Người chơi chọn một màu. Mọi viên gạch màu đó trên tường đều bị xóa, kể cả gạch chưa lấy được.`),
+      t(`Every cart of that color clears too, in the slots and in the queues. Their slots free up and their columns move up.`,`Mọi xe mỏ màu đó cũng bị xóa, cả trên slot lẫn trong hàng. Slot của chúng trống lại và cột của chúng dồn lên.`),
+      t(`How the player picks the color (tap a brick or a cart): TBD. Whether cleared bricks go onto the train: TBD.`,`Cách chọn màu (chạm gạch hay chạm xe): TBD. Gạch bị xóa có được chất lên xe lửa không: TBD.`),
+      t(`Animation: a whirlwind sweeps the color off the wall. Popup: “Clear all tiles of the selected color.”`,`Hiệu ứng: một cơn lốc cuốn màu đó khỏi tường. Popup: “Clear all tiles of the selected color.”`)
+    ]),unlockB(16),demo('mTornado',t('The player picks red. All red bricks and every red cart, in the slots and the queues, clear.','Người chơi chọn màu đỏ. Mọi gạch đỏ và mọi xe đỏ, trên slot lẫn trong hàng, đều biến mất.')));
 
   /* ===== 2. FTUE & tutorial ===== */
   B['ftue--tutorial']=`<p class="sec-intro">${t(
@@ -1227,12 +1292,21 @@ function view(l){
   /* PER GAME: one row per element, in unlock order. Empty for now. */
   B['element-tutorial']=later;
 
-  /* PER GAME: one row per booster. Empty for now. */
-  B['booster-tutorial']=later;
+  /* PER GAME: one row per booster */
+  B['booster-tutorial']=table(t('Booster tutorial','Hướng dẫn công cụ hỗ trợ'),
+    [t('Booster','Công cụ'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn'),t('Free boosters','Số lượt tặng')],
+    [
+      [N.bo1,popup('Pick any Box from queue','Chọn bất kỳ xe nào trong hàng'),lvl(9),lvl(3)],
+      [N.bo2,popup('Clear 3 carts from the slots','Xóa 3 xe trên slot'),lvl('TBD'),lvl(3)],
+      [N.bo3,popup('Clear all tiles of the selected color.','Xóa mọi gạch của màu đã chọn.'),lvl(16),lvl(3)]
+    ]);
 
   /* PER GAME: every element and booster with its unlock level, sorted by level */
   const stops=[
-    [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE']
+    [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE'],
+    [9,P.bo1,'boost','booster-mechanics'],
+    [16,P.bo3,'boost','booster-mechanics'],
+    ['TBD',P.bo2,'boost','booster-mechanics']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1273,7 +1347,10 @@ function view(l){
   const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
   B['element-object-concept']=later;
 
-  B['booster-object-concept']=later;
+  B['booster-object-concept']=
+    ent(N.bo1,params([[look,t('A blue claw with a pink top.','Móng gắp màu xanh, phần trên màu hồng.')],[an,t('The claw drops onto the cart, grabs it and carries it to the slot.','Móng gắp hạ xuống xe, gắp lên và mang tới slot.')]]))+
+    ent(N.bo2,params([[look,'TBD'],[an,t('The 3 slot carts pop with a puff of dust.','3 xe trên slot nổ bụp kèm làn bụi.')]]))+
+    ent(N.bo3,params([[look,t('A blue whirlwind with a pink center.','Cơn lốc màu xanh, tâm màu hồng.')],[an,t('A whirlwind spins over the wall and sucks up every brick and cart of the color.','Cơn lốc xoáy qua tường và cuốn sạch mọi gạch và xe của màu đó.')]]));
 
   /* ===== 4. SFX & haptics ===== */
   /* FIXED: the UI rows are the same in every project. PER GAME: replace the core, element and booster rows.
@@ -1293,7 +1370,10 @@ function view(l){
     ['Brick Load','core',t('A miner drops a brick into a train car','Thợ mỏ bỏ gạch vào toa xe lửa'),0],
     ['Cart Clear','core',t('A cart hits 0 and leaves its slot','Xe mỏ về 0 và rời slot'),2],
     ['Train Leave','core',t('All 3 cars are full and the train pulls away','Cả 3 toa đầy và xe lửa chạy đi'),2],
-    ['Train Arrive','core',t('A new empty train rolls in','Một xe lửa trống chạy tới'),0]
+    ['Train Arrive','core',t('A new empty train rolls in','Một xe lửa trống chạy tới'),0],
+    ['Pick Up','bo',t('The claw grabs a cart from the queue','Móng gắp nhấc một xe khỏi hàng'),1],
+    ['Remove','bo',t('The 3 slot carts clear','3 xe trên slot bị xóa'),2],
+    ['Tornado','bo',t('The whirlwind clears a color','Cơn lốc xóa một màu'),3]
   ];
   B['sfx--haptics']=table(t('SFX and haptics','Âm thanh và rung'),
     [t('Name','Tên'),t('Category','Nhóm'),t('Plays when','Phát khi'),t('Haptic','Rung')],
@@ -1336,9 +1416,9 @@ function view(l){
       ['lives_refill_ad_amount',t('Refill with ads — REWARD: lives given','Nạp bằng quảng cáo — THƯỞNG: số mạng nhận'),'1',rew(lives)]
     ])+
     rc(t('Boosters — cost and reward','Công cụ hỗ trợ — giá và thưởng'),[
-      ...boost('weak','Weak','yếu','900'),
-      ...boost('medium','Medium','vừa','1,200'),
-      ...boost('strong','Strong','mạnh','1,500')
+      ...boost('pickup','Pick Up','Pick Up','900'),
+      ...boost('remove','Remove','Remove','1,200'),
+      ...boost('tornado','Tornado','Tornado','1,500')
     ])+
     rc(t('Unlock popups — offer unlock level','Popup mở khóa — màn mở ưu đãi'),[
       ['starter_pack_unlock_level',t('Starter Pack (IAP) — level from which the offer popup can show','Gói Khởi đầu (IAP) — màn bắt đầu có thể hiện popup ưu đãi'),'12',t('level','màn')],
@@ -1479,6 +1559,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('4 Dec 2026, boosters','04/12/2026, booster'),
+      ent(t('Boosters','Booster'),ul([
+        t(`Added 3 boosters with demos: Pick Up (level 9), Remove (level TBD), Tornado (level 16).`,`Thêm 3 booster kèm minh họa: Pick Up (màn 9), Remove (màn TBD), Tornado (màn 16).`),
+        t(`Filled 2.4 Booster tutorial, 3.4 Booster objects, booster SFX and booster remote config keys.`,`Điền 2.4 Hướng dẫn booster, 3.4 Đối tượng booster, âm thanh booster và key remote config của booster.`)
+      ])))+
     day(t('3 Dec 2026, rules confirmed','03/12/2026, chốt luật chơi'),
       ent(t('Core rules','Luật chơi chính'),ul([
         t(`Lose condition set: slots full and no reachable brick matches any cart in the slots.`,`Chốt điều kiện thua: slot đầy và không còn gạch lấy được trùng màu với xe trên slot.`),
