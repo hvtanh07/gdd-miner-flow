@@ -636,8 +636,8 @@ const DEMOS={
       ['.chR','opacity',[[0,0],[2.5,0],[2.55,1],[2.95,0]]],['.chR','transform',[[2.5,T(0,0)],[2.95,T(8,10)]]],
       ['.a1','transform',[[3.2,T(0,0)],[3.9,T(22,-60)]]],
       ['.a2','transform',[[4.0,T(0,0)],[4.4,T(0,-36)]]],
-      ['.b0','transform',[[4.2,T(0,0)],[4.9,T(-22,-60)]]],
-      ['.qb','transform',[[5.1,T(0,0)],[5.5,T(0,-36)]]]
+      ['.b0','transform',[[3.2,T(0,0)],[3.9,T(-22,-60)]]],
+      ['.qb','transform',[[4.0,T(0,0)],[4.4,T(0,-36)]]]
     ]},
   door:{D:8,
     svg:()=>{
@@ -960,9 +960,13 @@ function view(l){
   const ph=(en,v)=>`<span class="ph">${t(en,v)}</span>`;
 
   /* names reused across sections: rename to the game's elements and boosters, add or remove keys as needed */
-  /* Miner Flow has no elements or boosters yet: 1.4, 1.5, 2.3, 2.4, 3.3 and 3.4 stay empty until the team adds them */
-  const N={};
-  const P={};
+  /* Miner Flow has 2 elements so far (Hidden Cart, Linked Carts). No boosters yet: 1.5, 2.4 and 3.4 stay empty until the team adds them */
+  const N={
+    hidden:nm('Hidden Cart','Xe mỏ ẩn'),linked:nm('Linked Carts','Xe mỏ nối nhau')
+  };
+  const P={ /* plain names for running text and tables */
+    hidden:t('Hidden Cart','Xe mỏ ẩn'),linked:t('Linked Carts','Xe mỏ nối nhau')
+  };
   const later=`<p class="sec-intro">${t('Not designed yet. To be added later.','Chưa có. Sẽ bổ sung sau.')}</p>`;
 
   const B={};
@@ -1180,8 +1184,38 @@ function view(l){
   const demo=(k,c)=>{const cp=c||DCAP[k]||'';return DEMOS[k]?`<figure class="demo" data-demo="${k}"><div class="demo-box"><svg viewBox="0 0 200 196" role="img" aria-label="${esc(cp.replace(/<[^>]+>/g,''))}"><g class="scene">${DEMOS[k].svg()}</g></svg>`+
     `<button type="button" class="demo-btn" aria-pressed="false" aria-label="${esc(ui.pauseDemo)}"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg></button></div>`+
     `<figcaption>${cp}</figcaption></figure>`:'';};
-  /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')). Empty for now. */
-  B['elements-mechanics']=later;
+  /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')) */
+  /* Unlock levels: no config yet, so TBD. The reference game unlocks Hidden Box at level 8 and Linked Boxes at level 14. */
+  B['elements-mechanics']=
+    ent(N.hidden,ul([
+      t(`A mine cart in a column with a gray cover and a “?” mark. Its color and number are hidden.`,
+        `Một xe mỏ trong cột, phủ lớp xám có dấu “?”. Màu và con số của xe bị ẩn.`),
+      t(`It shows its color and number only when it becomes the front cart of its column, the moment it can be tapped.`,
+        `Xe chỉ hiện màu và con số khi lên làm xe đầu của cột, tức là lúc chạm được.`),
+      t(`While hidden, it cannot be tapped (same as any cart behind the front).`,
+        `Khi còn ẩn, xe không chạm được (giống mọi xe nằm sau xe đầu).`),
+      t(`Once shown, it works like a normal cart. It does not hide again.`,
+        `Đã hiện rồi thì xe chạy như xe thường. Xe không ẩn lại.`),
+      t(`The challenge: the player cannot plan around a color they cannot see.`,
+        `Cái khó: người chơi không lên kế hoạch được cho màu mình chưa thấy.`),
+      t(`Reference: unlock popup “This box hides color until it has a valid path to move.”`,
+        `Tham khảo: popup mở khóa “This box hides color until it has a valid path to move.”`)
+    ]),unlock('TBD'),demo('hidden',t('The cart in front leaves, the hidden cart moves up and shows its color.','Xe đầu rời đi, xe mỏ ẩn dồn lên và hiện màu.')))+
+    ent(N.linked,ul([
+      t(`Two mine carts in two different columns, joined by a chain. Each keeps its own color and number.`,
+        `Hai xe mỏ ở hai cột khác nhau, nối với nhau bằng một sợi xích. Mỗi xe giữ màu và con số riêng.`),
+      t(`Neither cart can be tapped until both are the front cart of their columns.`,
+        `Chưa xe nào chạm được cho tới khi cả hai cùng là xe đầu của cột mình.`),
+      t(`Both at the front: tap either one. The chain breaks and both carts roll to slots at the same time, one slot each.`,
+        `Cả hai đã ở đầu cột: chạm vào một trong hai xe. Xích đứt và cả hai xe cùng chạy lên slot, mỗi xe một slot.`),
+      t(`Fewer than 2 empty slots: what the tap does is TBD.`,
+        `Còn ít hơn 2 slot trống: chạm vào thì thế nào: TBD.`),
+      t(`In the slots they work like normal carts: each sends out its own miners and leaves at 0.`,
+        `Lên slot rồi thì chạy như xe thường: mỗi xe cho thợ mỏ của mình đi ra và rời đi khi về 0.`),
+      t(`Level design: the two carts are never in the same column, or they could never both be at the front.`,
+        `Thiết kế màn: hai xe không bao giờ nằm cùng một cột, nếu không chúng sẽ không bao giờ cùng ở đầu cột.`),
+      t(`Reference: unlock popup “More boxes, more fun.”`,`Tham khảo: popup mở khóa “More boxes, more fun.”`)
+    ]),unlock('TBD'),demo('linked',t('Both linked carts reach the front, the chain breaks and both roll up.','Hai xe nối nhau cùng lên đầu cột, xích đứt và cả hai chạy lên slot.')));
 
   /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')). Empty for now. */
   B['booster-mechanics']=later;
@@ -1224,15 +1258,21 @@ function view(l){
       [t('Level complete','Hoàn thành màn'),t('Every brick is off the wall.','Mọi viên gạch đã được lấy khỏi tường.'),dash,dash,t('Yes','Có')]
     ],'wide steps-tbl');
 
-  /* PER GAME: one row per element, in unlock order. Empty for now. */
-  B['element-tutorial']=later;
+  /* PER GAME: one row per element, in unlock order */
+  B['element-tutorial']=table(t('Element tutorial','Hướng dẫn yếu tố đặc biệt'),
+    [t('Element','Yếu tố'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn')],
+    [
+      [N.hidden,popup('This cart hides its color<br>until it reaches the front.','Xe này ẩn màu<br>cho tới khi lên đầu cột.'),lvl('TBD')],
+      [N.linked,popup('Linked carts go together.<br>Bring both to the front!','Hai xe nối nhau đi cùng nhau.<br>Đưa cả hai lên đầu cột!'),lvl('TBD')]
+    ]);
 
   /* PER GAME: one row per booster. Empty for now. */
   B['booster-tutorial']=later;
 
   /* PER GAME: every element and booster with its unlock level, sorted by level */
   const stops=[
-    [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE']
+    [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE'],
+    ['TBD',P.hidden,'elem','elements-mechanics'],['TBD',P.linked,'elem','elements-mechanics']
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
@@ -1271,7 +1311,11 @@ function view(l){
     ]));
 
   const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
-  B['element-object-concept']=later;
+  B['element-object-concept']=
+    ent(N.hidden,params([[look,t('A normal cart with a gray stone cover and a white “?”. No color, no number.','Xe mỏ thường phủ lớp đá xám có dấu “?” trắng. Không thấy màu, không thấy số.')],
+      [an,t('Reaches the front: the cover cracks and puffs away, the color and number appear.','Lên đầu cột: lớp phủ nứt ra và tan thành khói, màu và con số hiện ra.')]]))+
+    ent(N.linked,params([[look,t('Two carts joined by a dark chain between their sides.','Hai xe mỏ nối với nhau bằng sợi xích sẫm màu giữa hai bên xe.')],
+      [an,t('Tap: the chain snaps in two and falls away, then both carts roll to slots.','Chạm: xích đứt làm đôi và rơi xuống, rồi cả hai xe chạy lên slot.')]]));
 
   B['booster-object-concept']=later;
 
@@ -1293,7 +1337,9 @@ function view(l){
     ['Brick Load','core',t('A miner drops a brick into a train car','Thợ mỏ bỏ gạch vào toa xe lửa'),0],
     ['Cart Clear','core',t('A cart hits 0 and leaves its slot','Xe mỏ về 0 và rời slot'),2],
     ['Train Leave','core',t('All 3 cars are full and the train pulls away','Cả 3 toa đầy và xe lửa chạy đi'),2],
-    ['Train Arrive','core',t('A new empty train rolls in','Một xe lửa trống chạy tới'),0]
+    ['Train Arrive','core',t('A new empty train rolls in','Một xe lửa trống chạy tới'),0],
+    ['Hidden Reveal','el',t('A hidden cart reaches the front and shows its color','Xe mỏ ẩn lên đầu cột và hiện màu'),0],
+    ['Chain Break','el',t('Linked carts are tapped and the chain snaps','Chạm xe mỏ nối nhau và xích đứt'),1]
   ];
   B['sfx--haptics']=table(t('SFX and haptics','Âm thanh và rung'),
     [t('Name','Tên'),t('Category','Nhóm'),t('Plays when','Phát khi'),t('Haptic','Rung')],
@@ -1479,6 +1525,12 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('4 Dec 2026, first elements','04/12/2026, thêm yếu tố đặc biệt'),
+      ent(t('Elements','Yếu tố đặc biệt'),ul([
+        t(`Added Hidden Cart: hides its color and number until it is the front cart of its column.`,`Thêm Xe mỏ ẩn: ẩn màu và con số cho tới khi lên làm xe đầu của cột.`),
+        t(`Added Linked Carts: two chained carts in different columns, sent together once both are at the front.`,`Thêm Xe mỏ nối nhau: hai xe nối xích ở hai cột khác nhau, cùng đi lên khi cả hai đã ở đầu cột.`),
+        t(`Filled 1.4, 2.3, 3.3, their SFX rows and the unlock order. Unlock levels TBD until the config sheet has them.`,`Điền mục 1.4, 2.3, 3.3, dòng SFX và thứ tự mở khóa. Màn mở khóa ghi TBD cho tới khi có sheet config.`)
+      ])))+
     day(t('3 Dec 2026, rules confirmed','03/12/2026, chốt luật chơi'),
       ent(t('Core rules','Luật chơi chính'),ul([
         t(`Lose condition set: slots full and no reachable brick matches any cart in the slots.`,`Chốt điều kiện thua: slot đầy và không còn gạch lấy được trùng màu với xe trên slot.`),
