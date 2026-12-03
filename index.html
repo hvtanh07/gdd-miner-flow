@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet"><meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miner Flow GDD</title>
+<!--
+  GDD TEMPLATE. How to use it: see TEMPLATE.md next to this file.
+  FIXED sections (keep the logic, only change numbers): 1.3 Additional mechanics (includes the win screen bonus),
+  2.1 FTUE logic, 5 Remote config, 6 IAP & offers, 7 Live ops.
+  PER GAME sections: everything marked "PER GAME" in the script, plus the hero.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1F6; --surface:#FFFFFF; --ink:#18203A; --muted:#566079; --line:#D6DCE8; --tint:#E3E8F1;
+  --rail:#232A40; --rail-ink:#EEF1F8; --rail-muted:#AAB3C9; --rail-line:rgba(255,255,255,.13); --rail-hover:rgba(255,255,255,.08);
+  --track:#2A3149; --accent:#1F55D6; --focus:#1F55D6; --mark:#FFDF5E; --flash:rgba(255,214,64,.42); --wip:#FBE7A1;
+  --c1:#D9363E; --c2:#2563EB; --c3:#1B8641; --c4:#F4BE0B; --c5:#F472B6; --c6:#F58220; --c7:#7C4DDB; --c8:#22B8D1;
+  --display:"Baloo 2","Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --rail-w:304px; --bar-h:0px;
+  --hid:#7D8597; --ice:#4FB3DB; --door:#8A5A35; --veil:rgba(24,32,58,.58);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#131826; --surface:#1B2234; --ink:#E9EDF7; --muted:#A3ADC4; --line:#2F3852; --tint:#232B41;
+    --rail:#0E1220; --track:#0B0F1B; --accent:#8FB1FF; --focus:#8FB1FF; --flash:rgba(255,214,64,.26); --wip:#5A4B14;
+    --hid:#6E778C; --ice:#8FD8F5; --door:#B98252; --veil:rgba(6,9,18,.66);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131826; --surface:#1B2234; --ink:#E9EDF7; --muted:#A3ADC4; --line:#2F3852; --tint:#232B41;
+  --rail:#0E1220; --track:#0B0F1B; --accent:#8FB1FF; --focus:#8FB1FF; --flash:rgba(255,214,64,.26); --wip:#5A4B14;
+    --hid:#6E778C; --ice:#8FD8F5; --door:#B98252; --veil:rgba(6,9,18,.66);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 14px)}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.65 var(--body);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a{color:var(--accent);text-underline-offset:3px}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.rail :focus-visible{outline-color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr)}
+main{container-type:inline-size;padding:48px clamp(20px,5vw,64px) 30vh;width:100%;max-width:1040px;min-width:0;margin-inline:auto}
+
+/* ---------- rail (contents + search) ---------- */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;z-index:30;
+  height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;background:var(--rail);color:var(--rail-ink)}
+.brand{display:flex;align-items:center;gap:12px;padding:22px 20px 14px;color:inherit;text-decoration:none;font:800 1.4rem/1.05 var(--display)}
+.brand .cap{width:38px;height:38px}
+.brand small{display:block;margin-top:3px;font:500 .8rem/1.2 var(--body);color:var(--rail-muted)}
+.menu-btn{display:none}
+.lang{display:grid;grid-template-columns:1fr 1fr;margin:0 18px 12px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1)}
+.lang button{border:0;background:none;color:var(--rail-ink);font:600 .88rem/1 var(--body);padding:9px 10px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:#fff;color:#18203A}
+.lang .short{display:none}
+.search{position:relative;margin:0 18px 10px}
+.search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--rail-line);background:rgba(255,255,255,.07);
+  color:var(--rail-ink);font:400 1rem/1 var(--body);padding:0 70px 0 40px;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--rail-muted);opacity:1}
+.search input:placeholder-shown{padding-right:46px}
+.search input::-webkit-search-cancel-button{display:none}
+.search .ico{position:absolute;left:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:var(--rail-muted);pointer-events:none}
+.search-r{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;gap:2px}
+.hint{font-size:.8rem;color:var(--rail-muted);padding:0 6px;font-variant-numeric:tabular-nums}
+.hint.key{border:1px solid var(--rail-line);border-radius:6px;padding:1px 7px;margin-right:6px}
+.clr{width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--rail-ink);font-size:1.5rem;line-height:1;cursor:pointer}
+.clr:hover{background:var(--rail-hover)}
+.panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 10px 28px}
+.rail[data-view="toc"] #results,.rail[data-view="results"] #toc{display:none}
+
+.toc ol{list-style:none;margin:0;padding:0}
+.toc>ol>li{margin-bottom:6px}
+.toc a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:var(--rail-ink);text-decoration:none;font-weight:600;font-size:.96rem;line-height:1.3}
+.toc a .cap{width:26px;height:26px}
+.toc a .tl{flex:1;min-width:0}
+.toc ol ol a{font-weight:400;font-size:.92rem;color:var(--rail-muted);padding:6px 10px 6px 12px}
+.toc ol ol .num{flex:none;width:2.1em;text-align:right;font-variant-numeric:tabular-nums}
+.toc a:hover{background:var(--rail-hover)}
+.toc a.on{background:rgba(255,255,255,.14);color:#fff}
+.toc .wipt{flex:none;font-size:.72rem;font-weight:600;color:#18203A;background:var(--c4);border-radius:999px;padding:1px 7px}
+
+.res-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 10px 8px;color:var(--rail-muted);font-size:.86rem}
+.linkbtn{border:0;background:none;color:var(--rail-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px;font-size:.86rem}
+.res{display:block;padding:9px 10px;border-radius:10px;color:var(--rail-ink);text-decoration:none}
+.res:hover,.res[aria-current="true"]{background:var(--rail-hover)}
+.res[aria-current="true"]{box-shadow:inset 3px 0 0 var(--mark)}
+.res .crumb{display:block;font-size:.78rem;color:var(--rail-muted);margin-bottom:2px}
+.res .snip{display:block;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
+.res mark{background:var(--mark);color:#18203A;border-radius:3px;padding:0 2px}
+.res-empty{padding:6px 10px;font-size:.92rem;line-height:1.5}
+.res-empty p{margin:0 0 8px}
+.res-empty .muted{color:var(--rail-muted)}
+.res-tip{padding:10px 10px 0;color:var(--rail-muted);font-size:.8rem}
+
+/* ---------- caps ---------- */
+.cap{position:relative;display:inline-grid;place-items:center;flex:none;width:1.5em;height:1.5em;color:var(--cc,var(--c2));--on:#fff}
+.cap svg{position:absolute;inset:0;width:100%;height:100%}
+.cap b{position:relative;font:800 1em/1 var(--display);color:var(--on);transform:translateY(.04em)}
+.c1{--cc:var(--c1)}.c2{--cc:var(--c2)}.c3{--cc:var(--c3)}.c4{--cc:var(--c4)}
+.c5{--cc:var(--c5)}.c6{--cc:var(--c6)}.c7{--cc:var(--c7)}.c8{--cc:var(--c8)}
+.c4,.c5,.c6,.c8{--on:#18203A}
+
+/* ---------- hero ---------- */
+.hero{display:grid;gap:32px}
+.hero h1{font:800 clamp(2.9rem,9cqi,4.6rem)/.95 var(--display);margin:0;letter-spacing:-.01em}
+.hero .kind{font:600 1.25rem/1.3 var(--display);color:var(--muted);margin:8px 0 0}
+.hero .pitch{font-size:1.12rem;line-height:1.6;max-width:44ch;margin:18px 0 0}
+.legend{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:2px;max-width:520px}
+.legend button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;border:0;background:none;color:inherit;border-radius:12px;padding:8px;margin-left:-8px;cursor:pointer;line-height:1.45}
+.legend button:hover,.legend button[aria-pressed="true"]{background:var(--tint)}
+.pinl{display:block;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 .92rem/27px var(--display);text-align:center}
+.legend b{font-weight:600}
+.legend .d{display:block;color:var(--muted);font-size:.94rem}
+.field{margin:0;justify-self:start;width:100%;max-width:372px}
+.field-box{background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:16px;overflow:hidden}
+.field svg{display:block;width:100%;height:auto}
+.field figcaption{font-size:.86rem;line-height:1.5;color:var(--muted);margin:10px 4px 0}
+.field-foot{display:flex;justify-content:flex-end;margin:8px 4px 0}
+.pause{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:500;cursor:pointer}
+.track{fill:none;stroke:var(--track);stroke-width:50}
+.trackfill{fill:var(--track)}
+.belt-dot{fill:none;stroke-linecap:round;stroke-width:8.4;stroke-dashoffset:var(--o);animation:belt 7s linear infinite}
+@keyframes belt{to{stroke-dashoffset:calc(var(--o) - 8px)}}
+.field.paused .belt-dot{animation-play-state:paused}
+.s1{stroke:var(--c1)}.s2{stroke:var(--c2)}.s3{stroke:var(--c3)}.s4{stroke:var(--c4)}.s5{stroke:var(--c5)}.s6{stroke:var(--c6)}.s7{stroke:var(--c7)}.s8{stroke:var(--c8)}
+.f1{fill:var(--c1)}.f2{fill:var(--c2)}.f3{fill:var(--c3)}.f4{fill:var(--c4)}.f5{fill:var(--c5)}.f6{fill:var(--c6)}.f7{fill:var(--c7)}.f8{fill:var(--c8)}
+.slot{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 5}
+.lip{fill:#000;opacity:.26}
+.bn{font:800 19px var(--display);text-anchor:middle;fill:#fff}
+.bn.l{fill:#18203A}
+.pin circle{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.pin text{font:700 12.5px var(--display);text-anchor:middle;fill:var(--paper)}
+/* element demos */
+.demo{margin:14px 0 0;max-width:212px}
+.demo-box{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 6px}
+.demo svg{display:block;width:100%;height:auto;overflow:visible}
+.demo .scene g,.demo .scene circle,.demo .scene rect,.demo .scene line,.demo .scene path{transform-box:fill-box;transform-origin:center}
+.demo figcaption{font-size:.8rem;line-height:1.45;color:var(--muted);margin:8px 2px 0}
+.demo-btn{position:absolute;right:6px;bottom:6px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.demo-btn svg{width:11px;height:11px;fill:currentColor}
+.demo-btn .i-play,.demo-btn[aria-pressed="true"] .i-pause{display:none}
+.demo-btn[aria-pressed="true"] .i-play{display:block}
+.bn.sm{font-size:15px}
+.chain{fill:none;stroke:var(--ink);stroke-width:4;stroke-dasharray:6 3;stroke-linecap:round}
+.veil{fill:var(--veil)}
+.padlock path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.padlock rect{fill:#fff}
+.padlock.ink path{stroke:var(--ink)}
+.padlock.ink rect{fill:var(--ink)}
+.hidbox{fill:var(--hid)}
+.qmark{font:800 17px var(--display);text-anchor:middle;fill:#fff}
+.ice{fill:none;stroke:var(--ice);stroke-width:3}
+.door{fill:var(--door)}
+.smoke circle{fill:var(--line)}
+.tap{fill:none;stroke:var(--ink);stroke-width:2.5}
+.lkslot{fill:var(--tint);stroke:var(--muted);stroke-width:1.6}
+.part{transition:opacity .18s ease}
+.field[data-hl] .part{opacity:.2}
+.field[data-hl="A"] .part-A,.field[data-hl="B"] .part-B,.field[data-hl="C"] .part-C,.field[data-hl="D"] .part-D,.field[data-hl="E"] .part-E{opacity:1}
+@container (min-width:780px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:48px;align-items:start}
+  .field{justify-self:end}
+}
+
+/* ---------- sections ---------- */
+.sec{margin-top:88px}
+.sec>h2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font:800 2.15rem/1.15 var(--display);margin:0}
+.sec>h2 .cap{width:48px;height:48px;font-size:1.6rem}
+.sec-intro{color:var(--muted);max-width:68ch;margin:10px 0 0}
+.sub>.sec-intro{margin:0 0 14px}
+.sub{margin-top:44px}
+.sub>h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:700 1.5rem/1.2 var(--display);margin:0 0 12px}
+.sub>h3 .num{color:var(--muted);font-weight:600}
+.wip{font:600 .8rem/1.2 var(--body);background:var(--wip);color:var(--ink);padding:4px 11px;border-radius:999px;white-space:nowrap;align-self:center}
+.empty{color:var(--muted);font-style:italic;margin:0}
+.sec>h2 + .ent,.sec>h2 + .tbl,.sec>h2 + .sec-intro + .ent{margin-top:22px}
+
+.ent{padding:18px 0 16px;border-top:1px solid var(--line)}
+.ent-h h4,.defs dt{font:700 1.14rem/1.3 var(--display);margin:0}
+.ent-h{min-width:0}
+.orig{display:block;font:500 .82rem/1.3 var(--body);color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;font-size:.84rem;font-weight:500;line-height:1.35}
+.tags span{display:inline-block;background:var(--tint);color:var(--ink);border-radius:8px;padding:3px 9px}
+.ent-b{margin-top:8px;min-width:0}
+.ent-b>p{margin:0 0 8px;max-width:68ch}
+.defs{margin:0}
+.defs>div{padding:16px 0;border-top:1px solid var(--line)}
+.defs dd{margin:6px 0 0;max-width:68ch}
+@container (min-width:720px){
+  .ent,.defs>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 32px}
+  .ent-b,.defs dd{margin-top:0}
+}
+
+ul.bl,ul.params{list-style:none;margin:0;padding:0}
+ul.bl>li{position:relative;padding-left:1.2em;margin:0 0 .45em;max-width:68ch}
+ul.bl>li::before{content:"";position:absolute;left:.12em;top:.66em;width:.38em;height:.38em;border-radius:50%;background:var(--muted)}
+ul.bl ul.bl{margin:.4em 0 .2em}
+ul.bl ul.bl>li::before{background:none;border:1.5px solid var(--muted)}
+ol.steps{margin:.5em 0 .3em;padding-left:1.5em;max-width:66ch}
+ol.steps>li{margin:0 0 .35em;padding-left:.2em}
+ol.steps>li::marker{font-weight:700;font-family:var(--display)}
+ol.steps ol.steps{list-style-type:lower-alpha;margin:.35em 0 .35em}
+ol.steps .after{display:block;margin-top:.1em}
+ul.params>li{margin:0 0 .7em;max-width:68ch}
+ul.params>li>b{display:block;font-weight:600}
+ul.params>li>span{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chips span{background:var(--tint);border-radius:8px;padding:3px 11px;font-weight:500}
+.note{background:var(--tint);border-radius:14px;padding:12px 16px;max-width:68ch;margin:16px 0 4px;font-size:.95rem}
+/* template placeholders: replace every .ph with real content */
+.ph{display:inline;color:var(--muted);font-style:italic;background:var(--tint);border:1.5px dashed var(--muted);border-radius:6px;padding:0 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.note b{font-weight:600}
+
+/* ---------- tables ---------- */
+.tbl{overflow-x:auto;margin:6px 0 4px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:.96rem;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+thead th{font-weight:600;font-size:.86rem;color:var(--muted);white-space:nowrap}
+tbody th{font-weight:600}
+tbody tr:last-child>*{border-bottom:0}
+.wide table{min-width:760px}
+.xwide table{min-width:820px}
+.xwide th,.xwide td{padding:12px 9px}
+.xwide th:first-child,.xwide td:first-child{padding-left:14px}
+.xwide code{font-size:.8em;padding:1px 5px}
+.xwide thead th{white-space:normal;vertical-align:bottom}
+.xwide tbody th[scope=row],.xwide tbody td{white-space:nowrap}
+.xwide tbody td.wrap{white-space:normal;min-width:96px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.grp th{background:var(--tint);font-weight:700;padding-block:8px}
+.tbl ul.bl{margin:0}
+.tbl.compact table{min-width:0}
+.gbox .tbl{margin:0;background:var(--surface)}
+.tbl ul.bl>li{margin:0 0 .3em}
+.pops table{min-width:960px;font-size:.92rem}
+.pops th,.pops td{padding:11px 10px}
+.pops tbody th[scope=row]{min-width:130px}
+.pops td:nth-child(4),.pops td:nth-child(5),.pops td:nth-child(6){min-width:170px}
+.pops code{font-size:.82em}
+.lvl{font:800 1.35rem/1.1 var(--display)}
+.dash{color:var(--muted)}
+.popup{display:inline-block;white-space:nowrap;font:700 1.02rem/1.25 var(--display);border:2px solid var(--ink);border-radius:12px;padding:6px 13px;text-align:center}
+.gloss{display:block;white-space:nowrap;color:var(--muted);font-size:.87rem;line-height:1.4;margin-top:6px}
+.steps-tbl tbody{counter-reset:st}
+.steps-tbl tbody th{position:relative;padding-left:52px;min-width:200px}
+.steps-tbl tbody th::before{counter-increment:st;content:counter(st);position:absolute;left:16px;top:12px;width:1.55em;height:1.55em;border-radius:50%;background:var(--ink);color:var(--surface);font:700 .9rem/1.6em var(--display);text-align:center}
+.hap{white-space:nowrap}
+.hap i{font-style:normal;letter-spacing:.12em;margin-right:.45em}
+.cat{color:var(--muted)}
+
+/* ---------- colour list + unlock timeline ---------- */
+.colors{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;max-width:420px}
+.colors li{display:grid;justify-items:center;gap:6px;text-align:center;font-size:.9rem;line-height:1.3}
+.colors .cap{width:56px;height:56px;font-size:1.7rem}
+@container (min-width:640px){.colors{grid-template-columns:repeat(8,minmax(0,1fr));max-width:none}}
+.glance{margin-top:44px}
+.glance h4{font:700 1.14rem/1.3 var(--display);margin:0 0 4px}
+.glance>p{margin:0;color:var(--muted);max-width:68ch;font-size:.95rem}
+.timeline{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:30px 0}
+.timeline li{position:relative;padding:16px 14px 0 0;border-top:2px solid var(--line);line-height:1.35}
+.timeline li::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.timeline li.boost::before{background:var(--paper);border:3.5px solid var(--ink)}
+.timeline .lv{display:block;font:800 1.3rem/1.2 var(--display)}
+.timeline .nm{display:block;font-weight:600;font-size:.95rem}
+.timeline .nm a{color:inherit}
+.timeline .kd{display:block;color:var(--muted);font-size:.84rem}
+
+/* ---------- additional mechanics: panels, tiles, flow chart ---------- */
+code{font:500 .9em/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--tint);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.gbox code,.node code{background:var(--paper)}
+.ent.sys{padding:28px 0 30px}
+.ent-b>p.lead{margin:0 0 16px}
+.gbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin:0 0 14px}
+.gbox:last-child{margin-bottom:0}
+.gbox-h{font:700 1.06rem/1.3 var(--display);margin:0 0 12px}
+.gbox-h small{display:block;font:500 .86rem/1.4 var(--body);color:var(--muted);margin-top:1px}
+.gbox>p{margin:0 0 10px;max-width:68ch}
+.gbox>:last-child{margin-bottom:0}
+.gbox .note{margin:14px 0 0;max-width:none}
+.tiles{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px}
+.tiles li{background:var(--tint);border-radius:12px;padding:10px 14px 11px;line-height:1.35}
+.tiles .tv{display:block;font:800 1.45rem/1.15 var(--display)}
+.tiles .tk{display:block;font-size:.88rem;color:var(--muted);margin-top:2px}
+.tiles li.hot{background:var(--ink);color:var(--paper)}
+.tiles li.hot .tk{color:inherit;opacity:.85}
+.ent-b>.tiles{max-width:520px;margin-bottom:0}
+.ent-b>.tiles li{background:var(--surface);border:1px solid var(--line)}
+.ent-b>.tiles li.hot{background:var(--ink);border-color:var(--ink)}
+.ent-b>.tiles:has(li:nth-child(4)){max-width:none;margin-bottom:16px}
+.cases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cases li{background:var(--tint);border-radius:12px;padding:10px 14px;font-weight:500;line-height:1.4}
+.kv{margin:0}
+.kv>div{padding:11px 0;border-top:1px solid var(--line)}
+.kv>div:first-child{border-top:0;padding-top:0}
+.kv>div:last-child{padding-bottom:0}
+.kv dt{font-weight:600}
+.kv dd{margin:2px 0 0}
+@container (min-width:640px){
+  .kv>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px}
+  .kv dd{margin:0}
+}
+.upm{display:flex;align-items:center;gap:14px;background:var(--tint);border-radius:12px;padding:24px 18px 18px;max-width:460px}
+.upm-w{position:relative}
+.upm-w.bar{flex:1;min-width:0}
+.upm-pin{position:absolute;top:-15px;left:-8px;z-index:1;box-shadow:0 0 0 2px var(--tint)}
+.upm-bar{position:relative;height:26px;border-radius:999px;background:var(--track);overflow:hidden}
+.upm-fill{position:absolute;left:0;top:0;bottom:0;width:60%;background:var(--c3);border-radius:999px}
+.upm-n{position:absolute;inset:0;display:grid;place-items:center;font:800 .95rem/1 var(--display);color:#fff}
+.upm-box{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.upm-box .cap{font-size:1.3rem}
+.gbox>p.upm-cap{font-size:.86rem;line-height:1.5;color:var(--muted);margin:8px 2px 16px}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:68ch}
+.parts li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;line-height:1.5}
+.parts b{display:block;font-weight:600}
+.parts .d{display:block}
+.flow{max-width:660px}
+.node{background:var(--tint);border-radius:12px;padding:10px 14px 11px}
+.node p{margin:0}
+.node .k{display:block;font:600 .82rem/1.4 var(--body);color:var(--muted)}
+.node .cond{font-weight:600;margin-bottom:4px}
+.arrow{text-align:center;color:var(--muted);font-size:1.15rem;line-height:1;padding:5px 0 6px}
+.split{display:grid;gap:8px 12px}
+@container (min-width:600px){.split{grid-template-columns:1fr 1fr}}
+.yn{display:inline-block;font:700 .82rem/1.2 var(--display);border-radius:999px;padding:3px 10px 2px;margin-right:8px;background:var(--ink);color:var(--paper);vertical-align:.08em}
+.yn.no{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fx{display:block;margin-top:6px}
+.fx code{white-space:normal;display:inline-block;padding:3px 8px}
+.lvgrid{display:grid;gap:8px;max-width:540px;margin:0 0 14px}
+.lvrow{display:grid;grid-template-columns:clamp(70px,27%,158px) minmax(0,1fr);gap:10px;align-items:center}
+.lvk{font-weight:600;font-size:.88rem;line-height:1.3;color:var(--muted)}
+.lvcells{display:grid;grid-template-columns:repeat(6,minmax(0,52px));gap:clamp(4px,1.2cqi,8px);justify-items:center;align-items:center}
+.lvcells .fr{font:800 clamp(.8rem,3.9cqi,1rem)/1.3 var(--display);white-space:nowrap}
+.lvcells .sq{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:var(--tint);font:700 1.1rem/1 var(--display)}
+.lvcells .nw{font:700 .76rem/1 var(--display);background:var(--c3);color:#fff;border-radius:999px;padding:4px 8px 3px;white-space:nowrap}
+.ent-b>.tiles+ul.bl{margin-top:16px}
+.ent-b>.tbl,.ent-b>.kv{margin:14px 0}
+.gbox>.tbl+p,.gbox>.kv+.tbl{margin-top:12px}
+.tbl+.tbl{margin-top:14px}
+.gbox>p .chips,.kv .chips{margin:0}
+.note ul.bl{margin-top:6px}
+.note ul.bl>li{margin-bottom:.3em}
+.node ul.bl{margin-top:4px}
+.node ul.bl>li{margin-bottom:.2em}
+.gbox code,.state code{background:var(--paper)}
+
+/* ---------- live-ops state cards ---------- */
+.states{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.state{background:var(--tint);border-radius:12px;padding:12px 14px}
+.state .sn{margin:0 0 6px;font-weight:600;line-height:1.5}
+.state .sn small{display:block;font-weight:500;color:var(--muted);font-size:.86rem}
+.state>p{margin:0 0 8px}
+.go{list-style:none;margin:0;padding:8px 0 0;border-top:1px solid var(--line)}
+.go li{margin:0 0 .25em;padding-left:1.3em;text-indent:-1.3em}
+.go li::before{content:"→ ";color:var(--muted);font-weight:700}
+
+/* ---------- win-screen gauge ---------- */
+.gauge{max-width:400px}
+.gauge svg{display:block;width:100%;height:auto;overflow:visible}
+.gseg{stroke:var(--surface);stroke-width:2;transition:opacity .2s}
+.g2{fill:var(--c2)}.g3{fill:var(--c3)}.g5{fill:var(--c4)}
+.gauge.stopped .gseg:not(.on){opacity:.3}
+.gseg.on{stroke:var(--ink);stroke-width:3}
+.glab{font:800 17px var(--display);text-anchor:middle;fill:#fff;pointer-events:none}
+.glab.l{fill:#18203A}
+.needle{fill:var(--ink)}
+.hub{fill:var(--ink);stroke:var(--surface);stroke-width:3}
+.gbase{margin:6px 0 0;text-align:center;color:var(--muted);font-size:.9rem}
+.gctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+.gctl>span{display:flex;align-items:center;gap:8px}
+.gctl .pinl{width:22px;height:22px;font-size:.8rem;line-height:23px}
+.gbtn{border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:600;cursor:pointer;min-height:40px}
+.gbtn.primary{background:var(--ink);color:var(--paper)}
+.gres{margin:12px 0 0;font-weight:500;min-height:3.2em;max-width:52ch}
+.gres strong{font:800 1.15rem/1.2 var(--display)}
+
+/* ---------- search hits in the page ---------- */
+mark.hit{background:var(--mark);color:#18203A;border-radius:3px;padding:0 1px}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,35%{background-color:var(--flash)}100%{background-color:transparent}}
+
+/* ---------- small screens: rail becomes a top bar ---------- */
+@media (max-width:959px){
+  :root{--bar-h:60px}
+  .app{display:block}
+  main{padding-top:28px}
+  .rail{height:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px}
+  .brand{display:none}
+  .menu-btn{order:1;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:inherit;cursor:pointer}
+  .menu-btn svg{width:20px;height:20px}
+  .search{order:2;margin:0}
+  .search input{padding-right:78px}
+  .search input:placeholder-shown{padding-right:10px}
+  .lang{order:3;margin:0}
+  .lang button{padding:11px 11px}
+  .lang .full,.hint.key{display:none}
+  .lang .short{display:inline}
+  .panel{display:none;position:absolute;left:0;right:0;top:100%;max-height:min(70vh,560px);background:var(--rail);
+    border-top:1px solid var(--rail-line);box-shadow:0 22px 36px rgba(8,11,22,.4);padding:10px 10px 18px}
+  .rail[data-open="1"] .panel{display:block}
+  .res-tip{display:none}
+  .sec{margin-top:64px}
+  .sec>h2{font-size:1.8rem}
+  .sec>h2 .cap{width:42px;height:42px;font-size:1.4rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .part{transition:none}
+}
+@media print{
+  .rail,.field-foot{display:none}
+  .app{display:block}
+  main{padding:0;max-width:none}
+  .sec{margin-top:40px}
+  .belt-dot{animation:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="cap" viewBox="-50 -50 100 100">
+      <path id="capPath" fill="currentColor"/>
+      <circle r="35" fill="#fff" opacity=".17"/>
+      <circle r="35" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="rail" id="rail" data-view="toc" data-open="">
+    <a class="brand" href="#top">
+      <span class="cap c2"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cap"/></svg></span>
+      <span>Miner Flow<small id="brandSub">Game design document</small></span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Contents">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg>
+    </button>
+    <div class="lang" id="langSwitch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true" lang="en"><span class="full">English</span><span class="short">EN</span></button>
+      <button type="button" data-set-lang="vi" aria-pressed="false" lang="vi"><span class="full">Tiếng Việt</span><span class="short">VI</span></button>
+    </div>
+    <div class="search" role="search">
+      <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search the GDD" aria-label="Search the GDD">
+      <div class="search-r">
+        <span class="hint key" id="hint" aria-hidden="true">/</span>
+        <button class="clr" id="clr" type="button" hidden aria-label="Clear search">×</button>
+      </div>
+    </div>
+    <div class="panel" id="panel">
+      <div id="results"></div>
+      <div class="sr" id="status" role="status"></div>
+      <nav class="toc" id="toc" aria-label="Contents"></nav>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- small helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GAME='Miner Flow';  /* PER GAME: the game's name, used in the hero and the tab title */
+const GBASE=40;  /* win-screen base coin reward, matches level_win_coin */
+const PID='miner.flow';  /* PER GAME: product ID prefix for every IAP pack, e.g. 'sushi.sort' gives sushi.sort.starter_pack */
+
+/* crown-cap outline: a real bottle cap has 21 teeth */
+(function(){
+  const teeth=21,steps=teeth*8;let d='';
+  for(let i=0;i<steps;i++){
+    const a=i/steps*Math.PI*2,r=45.4+3.4*Math.cos(teeth*a);
+    d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);
+  }
+  $('#capPath').setAttribute('d',d+'Z');
+})();
+const cap=(c,label)=>`<span class="cap c${c}" data-nosearch><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cap"/></svg>${label!=null?`<b>${label}</b>`:''}</span>`;
+
+/* ---------- document outline ---------- */
+const SECTIONS=[
+  {id:'game-mechanics',n:'1',c:1,en:'Game mechanics',vi:'Cơ chế trò chơi',subs:[
+    {id:'gameplay-overview',n:'1.1',en:'Gameplay overview',vi:'Tổng quan lối chơi'},
+    {id:'main-game-mechanics',n:'1.2',en:'Main game mechanics',vi:'Cơ chế chính'},
+    {id:'additional-mechanics',n:'1.3',en:'Additional mechanics',vi:'Cơ chế bổ sung'},
+    {id:'elements-mechanics',n:'1.4',en:'Elements',vi:'Yếu tố đặc biệt'},
+    {id:'booster-mechanics',n:'1.5',en:'Boosters',vi:'Công cụ hỗ trợ'}]},
+  {id:'ftue--tutorial',n:'2',c:2,en:'FTUE & tutorial',vi:'FTUE & hướng dẫn',subs:[
+    {id:'ftue-logic',n:'2.1',en:'FTUE logic',vi:'Cách FTUE hoạt động'},
+    {id:'ftue-steps',n:'2.2',en:'FTUE steps',vi:'Các bước FTUE'},
+    {id:'element-tutorial',n:'2.3',en:'Element tutorial',vi:'Hướng dẫn yếu tố đặc biệt'},
+    {id:'booster-tutorial',n:'2.4',en:'Booster tutorial',vi:'Hướng dẫn công cụ hỗ trợ'}]},
+  {id:'object-set--animation',n:'3',c:3,en:'Object set & animation',vi:'Đối tượng & chuyển động',subs:[
+    {id:'game-concept',n:'3.1',en:'Game concept',vi:'Ý tưởng game'},
+    {id:'core-game-object-concept',n:'3.2',en:'Core game objects',vi:'Đối tượng chính'},
+    {id:'element-object-concept',n:'3.3',en:'Element objects',vi:'Đối tượng yếu tố đặc biệt'},
+    {id:'booster-object-concept',n:'3.4',en:'Booster objects',vi:'Đối tượng công cụ hỗ trợ'}]},
+  {id:'sfx--haptics',n:'4',c:4,en:'SFX & haptics',vi:'Âm thanh & rung'},
+  {id:'remote-config',n:'5',c:5,en:'Remote config',vi:'Cấu hình từ xa'},
+  {id:'iap--offers',n:'6',c:8,en:'IAP & offers',vi:'Mua trong game & ưu đãi',subs:[
+    {id:'pack-list',n:'6.1',en:'Pack list',vi:'Danh sách gói'},
+    {id:'store',n:'6.2',en:'Store',vi:'Cửa hàng'},
+    {id:'starter-pack',n:'6.3',en:'Starter Pack',vi:'Gói Khởi đầu'},
+    {id:'remove-ads',n:'6.4',en:'Remove Ads',vi:'Gỡ quảng cáo'}]},
+  {id:'live-ops',n:'7',c:6,en:'Live ops',vi:'Tính năng Live Ops',subs:[
+    {id:'popup-list',n:'7.1',en:'Popup list',vi:'Danh sách popup'},
+    {id:'popup-priority',n:'7.2',en:'Popup priority',vi:'Thứ tự ưu tiên popup'}]},
+  {id:'change-note',n:'8',c:7,en:'Change note',vi:'Ghi chú thay đổi'}
+];
+const SEC={};
+SECTIONS.forEach(s=>{SEC[s.id]=s;(s.subs||[]).forEach(u=>{SEC[u.id]=u;});});
+
+const UI={
+  en:{sub:'Game design document',search:'Search the GDD',searchShort:'Search',contents:'Contents',language:'Language',clear:'Clear search',
+      matches:n=>n===1?'1 match':n+' matches',none:q=>`No matches for “${q}”.`,tryShort:'Try a shorter or different word.',
+      other:n=>(n===1?'1 match':n+' matches')+' in the Vietnamese version.',switchTo:'Switch to Tiếng Việt',
+      tip:'Enter jumps to the next match. Esc clears.',overview:'Overview',wip:'In progress',
+      pause:'Pause motion',play:'Play motion',pauseDemo:'Pause demo',playDemo:'Play demo',title:GAME+' GDD',
+      bonus:'Bonus',again:'Swing again',swing:'Swing',next:'Next level',
+      gTap:'Tap Bonus to stop the needle.',gStart:'Tap Swing to start the needle.',
+      gRes:m=>`<strong>×${m}</strong> → ${GBASE} × ${m} = ${GBASE*m} coins. In the game, the rewarded ad plays after a 1-second pause, then the coins fly in.`,
+      gNext:`<strong>${GBASE} coins</strong>. The player skips the bonus and takes the base reward.`},
+  vi:{sub:'Tài liệu thiết kế game',search:'Tìm trong tài liệu',searchShort:'Tìm kiếm',contents:'Mục lục',language:'Ngôn ngữ',clear:'Xóa tìm kiếm',
+      matches:n=>n+' kết quả',none:q=>`Không tìm thấy “${q}”.`,tryShort:'Hãy thử từ khóa ngắn hơn hoặc từ khác.',
+      other:n=>`Có ${n} kết quả trong bản tiếng Anh.`,switchTo:'Chuyển sang English',
+      tip:'Nhấn Enter để tới kết quả kế tiếp. Nhấn Esc để xóa.',overview:'Tổng quan',wip:'Đang viết',
+      pause:'Dừng chuyển động',play:'Chạy chuyển động',pauseDemo:'Dừng minh họa',playDemo:'Chạy minh họa',title:GAME+' GDD',
+      bonus:'Thưởng thêm',again:'Cho kim chạy lại',swing:'Cho kim chạy',next:'Màn tiếp theo',
+      gTap:'Chạm “Thưởng thêm” để dừng kim.',gStart:'Chạm “Cho kim chạy” để kim bắt đầu lắc.',
+      gRes:m=>`<strong>×${m}</strong> → ${GBASE} × ${m} = ${GBASE*m} xu. Trong game, quảng cáo có thưởng sẽ chạy sau 1 giây, rồi xu bay vào.`,
+      gNext:`<strong>${GBASE} xu</strong>. Người chơi bỏ qua phần thưởng thêm và nhận phần thưởng gốc.`}
+};
+
+/* ---------- animated sketches ----------
+   Everything below is the working example from Caps Sorting: the play-screen sketch in the hero (moving conveyor)
+   and one looping demo per element. Reuse the pattern for a new game:
+     DEMOS key:{D:<loop seconds>, svg:()=>`<markup inside a 200×196 box>`, tracks:()=>[[selector,property,[[time,value],…]],…]}
+     fieldSVG(): an <svg viewBox="0 0 340 466"> with each legend part in <g class="part part-A"> … part-E.
+   Demo keys ready to reuse: elements hidden, locked, linked, door, lockedBox, blockQueue, lockedSlot;
+   boosters hand, shuffle, magnet. */
+/* ---------- play-screen sketch ---------- */
+function rr(x,y,w,h,r){
+  return `M${x+r},${y}H${x+w-r}A${r},${r} 0 0 1 ${x+w},${y+r}V${y+h-r}A${r},${r} 0 0 1 ${x+w-r},${y+h}H${x+r}A${r},${r} 0 0 1 ${x},${y+h-r}V${y+r}A${r},${r} 0 0 1 ${x+r},${y}Z`;
+}
+const LIGHT={4:1,5:1,6:1,8:1};
+const SZ={2:16,3:24,4:32,5:40,6:24};
+function boxSVG(x,y,w,h,c,n){
+  return `<rect class="f${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><rect class="lip" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/>`+
+         `<rect class="f${c}" x="${x}" y="${y}" width="${w}" height="${h-5}" rx="9"/>`+
+         `<text class="bn${LIGHT[c]?' l':''}" x="${x+w/2}" y="${y+(h-5)/2}" dy=".34em">${SZ[n]||n}</text>`;
+}
+function pin(x,y,l){return `<g class="pin"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y}" dy=".34em">${l}</text></g>`;}
+/* ---------- element demos: small looping sketches, one per element ---------- */
+const DSX=[19,61,103,145],BW=34,BH=32;
+function T(x,y,s){return `translate(${x}px,${y}px)`+(s!=null?` scale(${s})`:'');}
+function mbox(x,y,c,n){
+  return `<rect class="f${c}" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="8"/><rect class="lip" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="8"/>`+
+         `<rect class="f${c}" x="${x}" y="${y}" width="${BW}" height="${BH-4}" rx="8"/><text class="bn sm${LIGHT[c]?' l':''}" x="${x+BW/2}" y="${y+(BH-4)/2}" dy=".35em">${SZ[n]||n}</text>`;
+}
+function dslots(y,skip){return DSX.map((x,i)=>skip&&skip.includes(i)?'':`<rect class="slot" x="${x}" y="${y}" width="36" height="36" rx="8"/>`).join('');}
+function cdBadge(cx,cy,extra){
+  const vals=['2','1','0'].concat(extra||[]);
+  return `<g class="pin cdg"><circle cx="${cx}" cy="${cy}" r="9.5"/>${vals.map((v,i)=>`<text class="v${i}" x="${cx}" y="${cy}" dy=".35em"${i?' style="opacity:0"':''}>${v.replace(/b$/,'')}</text>`).join('')}</g>`;
+}
+function padlock(cx,cy,ink){return `<g class="padlock${ink?' ink':''}"><path d="M${cx-4.5},${cy-1}v-3.5a4.5,4.5 0 0 1 9,0v3.5"/><rect x="${cx-7}" y="${cy-1}" width="14" height="11" rx="2.5"/></g>`;}
+function cdTracks(sel,a,b){return [[`${sel} .v0`,'opacity',[[0,1],[a,1],[a+.12,0]]],[`${sel} .v1`,'opacity',[[0,0],[a,0],[a+.12,1],[b,1],[b+.12,0]]],[`${sel} .v2`,'opacity',[[0,0],[b,0],[b+.12,1]]]];}
+/* booster demos: a tap ring shows where the player taps, a puff shows a box clearing */
+function tap(cx,cy){return `<circle class="tap" cx="${cx}" cy="${cy}" r="15" style="opacity:0"/>`;}
+function tapTracks(t){return [['.tap','opacity',[[0,0],[t,0],[t+.1,.9],[t+.55,0]]],['.tap','transform',[[t,'scale(.5)'],[t+.55,'scale(1.35)']]]];}
+function puff(cx,cy){return `<g class="smoke">${[[-9,-4,9],[10,-2,10],[0,9,11],[-3,-10,7]].map(([dx,dy,r])=>`<circle cx="${cx+dx}" cy="${cy+dy}" r="${r}" style="opacity:0"/>`).join('')}</g>`;}
+function puffTracks(t){return [['.smoke circle','transform',[[t,'scale(.3)'],[t+.6,'scale(1.4)']]],['.smoke circle','opacity',[[0,0],[t,0],[t+.15,.95],[t+.6,0]]]];}
+const DEMOS={
+  hidden:{D:6.4,
+    svg:()=>dslots(12)+
+      `<g class="a0">${mbox(62,74,2,3)}</g>`+
+      `<g class="qa"><g class="hid"><rect class="hidbox" x="62" y="110" width="${BW}" height="${BH}" rx="8"/><rect class="lip" x="62" y="110" width="${BW}" height="${BH}" rx="8"/><rect class="hidbox" x="62" y="110" width="${BW}" height="${BH-4}" rx="8"/><text class="qmark" x="79" y="124" dy=".35em">?</text></g>`+
+      `<g class="rev" style="opacity:0">${mbox(62,110,6,5)}</g>${mbox(62,146,3,2)}</g>`+
+      `<g>${mbox(104,74,1,4)}${mbox(104,110,5,6)}${mbox(104,146,7,3)}</g>`+
+      `<g class="smoke"><circle cx="68" cy="84" r="10" style="opacity:0"/><circle cx="91" cy="86" r="11" style="opacity:0"/><circle cx="78" cy="99" r="12" style="opacity:0"/><circle cx="74" cy="76" r="8" style="opacity:0"/></g>`,
+    tracks:()=>[
+      ['.a0','transform',[[.5,T(0,0)],[1.3,T(-42,-60)]]],
+      ['.qa','transform',[[1.5,T(0,0)],[2.0,T(0,-36)]]],
+      ['.hid','opacity',[[0,1],[2.45,1],[2.6,0]]],
+      ['.rev','opacity',[[0,0],[2.45,0],[2.6,1]]],
+      ['.smoke circle','transform',[[2.2,'scale(.3)'],[2.95,'scale(1.4)']]],
+      ['.smoke circle','opacity',[[0,0],[2.2,0],[2.35,.95],[2.95,0]]]
+    ]},
+  locked:{D:7.4,
+    svg:()=>`<rect class="trackfill" x="6" y="8" width="188" height="32" rx="16"/>`+
+      [[24,2],[48,5],[72,3],[96,1],[144,8],[168,4]].map(([x,c])=>`<circle class="f${c}" cx="${x}" cy="24" r="7"/>`).join('')+
+      `<circle class="f6 litem" cx="120" cy="24" r="7"/><circle class="ice" cx="120" cy="24" r="10.5"/>`+cdBadge(132,12)+
+      dslots(54)+`<g class="sb">${mbox(20,56,6,1)}</g>`+
+      `<g class="q0">${mbox(62,110,2,3)}</g><g class="q1">${mbox(62,146,3,2)}</g>`,
+    tracks:()=>[
+      ['.q0','transform',[[.6,T(0,0)],[1.3,T(0,-54)]]],
+      ['.q1','transform',[[1.5,T(0,0)],[1.9,T(0,-36)],[2.2,T(0,-36)],[2.9,T(42,-90)]]],
+      ...cdTracks('.cdg',1.3,2.9),
+      ['.cdg','opacity',[[0,1],[3.0,1],[3.3,0]]],
+      ['.ice','transform',[[3.0,'scale(1)'],[3.4,'scale(1.8)']]],
+      ['.ice','opacity',[[0,1],[3.0,1],[3.4,0]]],
+      ['.litem','transform',[[3.6,T(0,0)],[4.3,T(-83,46,.5)]]],
+      ['.litem','opacity',[[0,1],[4.2,1],[4.35,0]]],
+      ['.sb','transform',[[4.4,'scale(1)'],[4.6,'scale(1.12)'],[4.9,'scale(.2)']]],
+      ['.sb','opacity',[[0,1],[4.7,1],[4.9,0]]]
+    ]},
+  linked:{D:7.6,
+    svg:()=>dslots(12)+
+      `<g class="a0">${mbox(40,74,1,4)}</g>`+
+      `<g class="qa"><g class="a1">${mbox(40,110,7,3)}</g><g class="a2">${mbox(40,146,8,2)}</g></g>`+
+      `<g class="b0">${mbox(126,74,2,5)}</g><g class="qb">${mbox(126,110,3,3)}${mbox(126,146,4,4)}</g>`+
+      `<line class="chain chD" x1="74" y1="124" x2="126" y2="88"/>`+
+      `<line class="chain chH" x1="74" y1="88" x2="126" y2="88" style="opacity:0"/>`+
+      `<line class="chain chL" x1="74" y1="88" x2="97" y2="88" style="opacity:0"/><line class="chain chR" x1="103" y1="88" x2="126" y2="88" style="opacity:0"/>`,
+    tracks:()=>[
+      ['.a0','transform',[[.6,T(0,0)],[1.3,T(-20,-60)]]],
+      ['.qa','transform',[[1.5,T(0,0)],[2.0,T(0,-36)]]],
+      ['.chD','opacity',[[0,1],[1.5,1],[1.65,0]]],
+      ['.chH','opacity',[[0,0],[1.9,0],[2.05,1],[2.5,1],[2.55,0]]],
+      ['.chL','opacity',[[0,0],[2.5,0],[2.55,1],[2.95,0]]],['.chL','transform',[[2.5,T(0,0)],[2.95,T(-8,10)]]],
+      ['.chR','opacity',[[0,0],[2.5,0],[2.55,1],[2.95,0]]],['.chR','transform',[[2.5,T(0,0)],[2.95,T(8,10)]]],
+      ['.a1','transform',[[3.2,T(0,0)],[3.9,T(22,-60)]]],
+      ['.a2','transform',[[4.0,T(0,0)],[4.4,T(0,-36)]]],
+      ['.b0','transform',[[4.2,T(0,0)],[4.9,T(-22,-60)]]],
+      ['.qb','transform',[[5.1,T(0,0)],[5.5,T(0,-36)]]]
+    ]},
+  door:{D:8,
+    svg:()=>{
+      const lane=(x,cls,off)=>{let d='';for(let r=0;r<10;r++){for(let k=0;k<2;k++){d+=`<circle class="f${((r*3+k*5+off)%8)+1}" cx="${x+11+k*18}" cy="${-102+r*18}" r="6.5"/>`;}}return `<g clip-path="url(#dm-${cls})"><g class="${cls}">${d}</g></g>`;};
+      let cv='';for(let i=0;i<16;i++)cv+=`<circle class="f${((i*5)%8)+1}" cx="${-24+i*16}" cy="85" r="6"/>`;
+      return `<defs><clipPath id="dm-flL"><rect x="36" y="0" width="40" height="66"/></clipPath><clipPath id="dm-flR"><rect x="124" y="0" width="40" height="66"/></clipPath><clipPath id="dm-cv"><rect x="6" y="70" width="188" height="30" rx="15"/></clipPath></defs>`+
+        `<rect class="trackfill" x="36" y="0" width="40" height="76"/><rect class="trackfill" x="124" y="0" width="40" height="76"/>`+
+        `<rect class="trackfill" x="6" y="70" width="188" height="30" rx="15"/>`+
+        lane(36,'flL',0)+lane(124,'flR',3)+`<g clip-path="url(#dm-cv)"><g class="cv">${cv}</g></g>`+
+        `<rect class="door dL" x="31" y="61" width="50" height="9" rx="3" style="opacity:0"/>`+
+        `<g class="pin cdL" style="opacity:0"><circle cx="84" cy="58" r="9.5"/><text x="84" y="58" dy=".35em">2</text></g>`+
+        `<rect class="door dR" x="119" y="61" width="50" height="9" rx="3"/>`+cdBadge(172,58)+
+        dslots(112)+`<g class="sd0">${mbox(62,160,2,3)}</g><g class="sd1">${mbox(104,160,3,2)}</g>`;},
+    tracks:()=>[
+      ['.flL','transform',[[0,T(0,0),'linear'],[3.5,T(0,54)]]],
+      ['.flR','transform',[[0,T(0,0)],[3.9,T(0,0),'linear'],[7.4,T(0,54)]]],
+      ['.cv','transform',[[0,T(0,0),'linear'],[8,T(32,0)]]],
+      ['.sd0','transform',[[1.1,T(0,0)],[1.8,T(-42,-46)]]],
+      ['.sd1','transform',[[2.5,T(0,0)],[3.2,T(-42,-46)]]],
+      ...cdTracks('.cdg',1.8,3.2),
+      ['.cdg','opacity',[[0,1],[3.4,1],[3.6,0]]],
+      ['.dR','opacity',[[0,1],[3.4,1],[3.7,0]]],['.dR','transform',[[3.4,T(0,0)],[3.7,T(0,-8)]]],
+      ['.dL','opacity',[[0,0],[3.5,0],[3.8,1]]],['.dL','transform',[[3.5,T(0,-8)],[3.8,T(0,0)]]],
+      ['.cdL','opacity',[[0,0],[3.7,0],[3.95,1]]],['.cdL','transform',[[3.7,T(0,-6)],[3.95,T(0,0)]]]
+    ]},
+  lockedBox:{D:7.4,
+    svg:()=>dslots(12)+
+      `<g class="a0">${mbox(40,74,6,5)}</g><g class="qa">${mbox(40,110,8,3)}${mbox(40,146,5,2)}</g>`+
+      `<g class="lock"><rect class="veil" x="40" y="74" width="${BW}" height="${BH}" rx="8"/>${padlock(57,88)}</g>`+cdBadge(74,74)+
+      `<g class="b0">${mbox(126,74,2,3)}</g><g class="b1">${mbox(126,110,3,4)}</g><g class="b2">${mbox(126,146,1,2)}</g>`,
+    tracks:()=>[
+      ['.b0','transform',[[.6,T(0,0)],[1.3,T(-106,-60)]]],
+      ['.b1','transform',[[1.5,T(0,0)],[1.9,T(0,-36)],[2.2,T(0,-36)],[2.9,T(-64,-96)]]],
+      ['.b2','transform',[[1.5,T(0,0)],[1.9,T(0,-36)],[3.0,T(0,-36)],[3.4,T(0,-72)]]],
+      ...cdTracks('.cdg',1.3,2.9),
+      ['.cdg','opacity',[[0,1],[3.0,1],[3.3,0]]],
+      ['.lock','opacity',[[0,1],[3.0,1],[3.3,0]]],
+      ['.a0','transform',[[3.7,T(0,0)],[4.4,T(64,-60)]]],
+      ['.qa','transform',[[4.6,T(0,0)],[5.0,T(0,-36)]]]
+    ]},
+  blockQueue:{D:8,
+    svg:()=>dslots(12)+
+      `<g class="q1a">${mbox(24,74,6,5)}</g><g class="q1r">${mbox(24,110,8,3)}${mbox(24,146,1,2)}</g>`+
+      `<g class="q2a">${mbox(83,74,2,3)}</g><g class="q2r">${mbox(83,110,3,4)}${mbox(83,146,7,2)}</g>`+
+      `<g class="q3a">${mbox(142,74,4,4)}</g><g class="q3r">${mbox(142,110,5,3)}${mbox(142,146,2,6)}</g>`+
+      `<g class="bar"><rect class="veil" x="19" y="68" width="44" height="114" rx="9"/>${padlock(41,124)}${cdBadge(41,68,['2b'])}</g>`,
+    tracks:()=>[
+      ['.q2a','transform',[[.6,T(0,0)],[1.3,T(-21,-60)]]],
+      ['.q2r','transform',[[1.5,T(0,0)],[1.9,T(0,-36)]]],
+      ['.q3a','transform',[[2.1,T(0,0)],[2.8,T(-38,-60)]]],
+      ['.q3r','transform',[[3.0,T(0,0)],[3.4,T(0,-36)]]],
+      ['.cdg .v0','opacity',[[0,1],[1.3,1],[1.42,0]]],
+      ['.cdg .v1','opacity',[[0,0],[1.3,0],[1.42,1],[2.8,1],[2.92,0]]],
+      ['.cdg .v2','opacity',[[0,0],[2.8,0],[2.92,1],[3.1,1],[3.25,0]]],
+      ['.cdg .v3','opacity',[[0,0],[3.8,0],[3.95,1]]],
+      ['.bar','transform',[[3.1,T(0,0)],[3.9,T(59,0)]]],
+      ['.q1a','transform',[[4.2,T(0,0)],[4.9,T(-4,-60)]]],
+      ['.q1r','transform',[[5.1,T(0,0)],[5.5,T(0,-36)]]]
+    ]},
+  lockedSlot:{D:7.6,
+    svg:()=>dslots(12)+
+      `<g class="lk"><rect class="lkslot" x="61" y="12" width="36" height="36" rx="8"/>${padlock(79,29,true)}${cdBadge(97,12)}</g>`+
+      `<g class="a0">${mbox(40,74,1,4)}</g><g class="qa"><g class="a1">${mbox(40,110,2,3)}</g><g class="a2">${mbox(40,146,4,2)}</g></g>`+
+      `<g class="b0">${mbox(126,74,3,5)}</g><g class="qb">${mbox(126,110,7,2)}${mbox(126,146,8,4)}</g>`,
+    tracks:()=>[
+      ['.a0','transform',[[.6,T(0,0)],[1.3,T(-20,-60)]]],
+      ['.qa','transform',[[1.5,T(0,0)],[1.9,T(0,-36)]]],
+      ['.b0','transform',[[2.1,T(0,0)],[2.5,T(-11,-76)],[2.9,T(-22,-60)]]],
+      ...cdTracks('.cdg',1.3,2.9),
+      ['.lk','opacity',[[0,1],[3.0,1],[3.35,0]]],
+      ['.qb','transform',[[3.1,T(0,0)],[3.5,T(0,-36)]]],
+      ['.a1','transform',[[3.8,T(0,0)],[4.5,T(22,-60)]]],
+      ['.a2','transform',[[4.7,T(0,0)],[5.1,T(0,-36)]]]
+    ]},
+  /* ----- booster demos ----- */
+  hand:{D:5.6, /* tap any box in the queues: it jumps to a slot and clears at once */
+    svg:()=>dslots(12)+mbox(20,14,5,3)+
+      mbox(40,74,1,4)+mbox(40,110,7,3)+mbox(40,146,8,2)+
+      mbox(126,74,2,5)+mbox(126,110,3,3)+
+      `<g class="pk">${mbox(126,146,6,4)}</g>`+tap(143,161)+puff(79,30),
+    tracks:()=>[
+      ...tapTracks(.7),
+      ['.pk','transform',[[1.1,T(0,0)],[1.4,T(0,-6,1.12)],[2.2,T(-64,-132,1.12)],[2.5,T(-64,-132)],[3.3,T(-64,-132)],[3.6,T(-64,-132,.2)]]],
+      ['.pk','opacity',[[0,1],[3.45,1],[3.6,0]]],
+      ...puffTracks(3.35)
+    ]},
+  shuffle:{D:5.4, /* the queues mix, and a box that matches the conveyor comes to the top */
+    svg:()=>{
+      const grid=(cols)=>cols.map((cs,k)=>cs.map((c,r)=>mbox([24,83,142][k],74+r*36,c,[4,3,2][r])).join('')).join('');
+      return dslots(12)+mbox(20,14,5,3)+
+        `<rect class="trackfill" x="6" y="53" width="188" height="15" rx="7.5"/>`+
+        [2,5,2,7,2,4,2,5,2].map((c,i)=>`<circle class="f${c}" cx="${20+i*20}" cy="60.5" r="4.2"/>`).join('')+
+        `<g class="old">${grid([[1,8,6],[7,4,2],[3,1,8]])}</g>`+
+        `<g class="new" style="opacity:0">${mbox(24,74,8,3)+mbox(24,110,1,3)+mbox(24,146,6,2)}<g class="nt">${mbox(83,74,2,4)}</g>${mbox(83,110,7,3)+mbox(83,146,3,2)+mbox(142,74,4,4)+mbox(142,110,8,3)+mbox(142,146,1,2)}</g>`+
+        tap(100,126)+puff(100,126);},
+    tracks:()=>[
+      ...tapTracks(.6),
+      ['.old','transform',[[1.0,'scale(1)'],[1.4,'scale(.55) rotate(-8deg)']]],
+      ['.old','opacity',[[0,1],[1.3,1],[1.45,0]]],
+      ...puffTracks(1.15),
+      ['.new','opacity',[[0,0],[1.45,0],[1.6,1]]],
+      ['.new','transform',[[1.45,'scale(.55) rotate(8deg)'],[1.9,'scale(1)']]],
+      ['.nt','transform',[[2.6,T(0,0)],[3.3,T(-21,-60)]]]
+    ]},
+  magnet:{D:5.6, /* tap a box in a slot: it pulls in its matching items and clears, freeing the slot */
+    svg:()=>{
+      const xs=[22,44,66,88,110,132,154,176],cs=[1,2,5,8,2,4,2,7];
+      return dslots(12)+mbox(20,14,5,3)+`<g class="mg">${mbox(62,14,2,4)}</g>`+mbox(104,14,6,2)+
+        `<rect class="trackfill" x="6" y="60" width="188" height="28" rx="14"/>`+
+        xs.map((x,i)=>`<circle class="f${cs[i]}${cs[i]===2?' m'+i:''}" cx="${x}" cy="74" r="6.5"/>`).join('')+
+        `<g class="nq">${mbox(62,110,7,3)}</g>`+mbox(62,146,1,2)+mbox(126,110,4,5)+mbox(126,146,8,3)+
+        tap(79,30)+puff(79,30);},
+    tracks:()=>[
+      ...tapTracks(.6),
+      ...[[1,44],[4,110],[6,154]].flatMap(([i,x],k)=>[
+        [`.m${i}`,'transform',[[1.1+k*.15,T(0,0)],[1.7+k*.15,T(79-x,-44,.4)]]],
+        [`.m${i}`,'opacity',[[0,1],[1.65+k*.15,1],[1.75+k*.15,0]]]]),
+      ['.mg','transform',[[2.2,'scale(1)'],[2.4,'scale(1.12)'],[2.7,'scale(.2)']]],
+      ['.mg','opacity',[[0,1],[2.55,1],[2.7,0]]],
+      ...puffTracks(2.4),
+      ['.nq','transform',[[3.3,T(0,0)],[4.0,T(0,-96)]]]
+    ]}
+};
+/* Miner Flow play screen: A pixel picture on the board, B ant nest, C ants, D slots, E tile queues.
+   Animated by heroTracks() with the same Web Animations runner idea as the demos (loop of HERO_D seconds). */
+const HERO_D=8;
+const PIX=['...bbbb...','..bccccb..','.bcwwwwcb.','bcwwppwwcb','bcwppppwcb','bcwwppwwcb','.bcwwwwcb.','..bccccb..','...bbbb...'];
+const PX0=100,PY0=44,PS=14,WHITE='#F3F1EA';
+const PCOL={b:'f2',c:'f8',p:'f7'};
+const NEST=[170,226];
+const ANT_T=[1.9,2.6,3.3,4.0];  /* the moment each ant leaves the nest */
+const ANT_GO=.95,ANT_BACK=.95;
+const ANT_TGT=[3,4,5,6].map(c=>[PX0+c*PS+PS/2,PY0+8*PS+PS/2]);  /* bottom row of the outer blue ring */
+function tileSVG(x,y,w,h,fill,n,light){
+  const f=fill.startsWith('f')?`class="${fill}"`:`fill="${fill}"`;
+  return `<rect ${f} x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><rect class="lip" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/>`+
+         `<rect ${f} x="${x}" y="${y}" width="${w}" height="${h-5}" rx="9"/>`+
+         (n!=null?`<text class="bn${light?' l':''}" x="${x+w/2}" y="${y+(h-5)/2}" dy=".34em">${n}</text>`:'');
+}
+function antSVG(c){
+  return `<g transform="scale(1.6)"><g class="${c}"><ellipse cx="0" cy="-5" rx="2.6" ry="2.4"/><ellipse cx="0" cy="0" rx="2" ry="2.4"/><ellipse cx="0" cy="5.4" rx="3.2" ry="3.6"/></g>`+
+         `<g stroke="#18203A" stroke-width="1" opacity=".55"><path d="M-2 -1L-6 -3M-2 1L-6 2M-2 2.5L-5 6M2 -1L6 -3M2 1L6 2M2 2.5L5 6"/></g></g>`;
+}
+function fieldSVG(label){
+  let pic='';
+  PIX.forEach((row,r)=>[...row].forEach((ch,c)=>{
+    if(ch==='.')return;
+    const x=PX0+c*PS,y=PY0+r*PS,tg=(r===8&&c>=3&&c<=6)?` hx${c-3}`:'';
+    const look=ch==='w'?`class="px${tg}" fill="${WHITE}" stroke="#D9D3C4" stroke-width=".8"`:`class="${PCOL[ch]} px${tg}"`;
+    pic+=`<rect ${look} x="${x+.6}" y="${y+.6}" width="${PS-1.2}" height="${PS-1.2}" rx="2.5"/>`;
+  }));
+  const board=`<rect x="18" y="14" width="304" height="186" rx="20" fill="#F6E6CC" stroke="#E2C9A0" stroke-width="3"/>`;
+  const nest=`<ellipse cx="${NEST[0]}" cy="${NEST[1]}" rx="21" ry="8.5" fill="#6B4423"/><ellipse cx="${NEST[0]}" cy="${NEST[1]+1.5}" rx="15" ry="5.5" fill="#3A2412"/>`;
+  let ants='';
+  ANT_T.forEach((t,i)=>{ants+=`<g transform="translate(${NEST[0]} ${NEST[1]})"><g class="ant ant${i}" style="opacity:0">${antSVG('f2')}<rect class="f2 carry${i}" x="-6" y="-24" width="12" height="12" rx="2.5" style="opacity:0"/></g></g>`;});
+  const SX=[31,89,147,205,263],SY=246;
+  let slots=SX.map(x=>`<rect class="slot" x="${x}" y="${SY}" width="46" height="46" rx="10"/>`).join('');
+  slots+=tileSVG(SX[0]+1,SY+3,44,40,WHITE,12,true);
+  const GX=[60,118,176,234],GY=316,RH=46;
+  const grid=[[['f8',6],['f2',4],['f7',4],[WHITE,10]],[[WHITE,8],['f8',5],['f2',6],['f7',3]],[['f2',5],[WHITE,6],['f8',4],['f6',2]]];
+  let front='',rest='',col1='';
+  grid.forEach((row,r)=>row.forEach(([f,n],c)=>{
+    const tile=tileSVG(GX[c],GY+r*RH,46,40,f,n,f===WHITE);
+    if(c===1){
+      if(r===0)return;
+      col1+=`<g class="c1r${r}"${r?' style="opacity:.55"':''}>${tile}</g>`;return;
+    }
+    if(r===0)front+=tile;else rest+=`<g style="opacity:.55">${tile}</g>`;
+  }));
+  /* the tapped tile: starts at the front of queue 2, flies to slot 2, counts down, then leaves */
+  const cd=[4,3,2,1,0].map((v,i)=>`<text class="bn cd${i}" x="${GX[1]+23}" y="${GY+17.5}" dy=".34em"${i?' style="opacity:0"':''}>${v}</text>`).join('');
+  const moving=`<g class="mv"><rect class="f2" x="${GX[1]}" y="${GY}" width="46" height="40" rx="9"/><rect class="lip" x="${GX[1]}" y="${GY}" width="46" height="40" rx="9"/><rect class="f2" x="${GX[1]}" y="${GY}" width="46" height="35" rx="9"/>${cd}</g>`;
+  const tapRing=`<circle class="tap htap" cx="${GX[1]+23}" cy="${GY+20}" r="16" style="opacity:0"/>`;
+  return `<svg viewBox="0 0 340 466" role="img" aria-label="${esc(label)}">
+    <g class="hscene">
+    <g class="part part-A">${board}${pic}${pin(34,30,'A')}</g>
+    <g class="part part-B">${nest}${pin(206,226,'B')}</g>
+    <g class="part part-C">${ants}${pin(132,212,'C')}</g>
+    <g class="part part-D">${slots}${pin(16,269,'D')}</g>
+    <g class="part part-E">${front}${rest}<g class="c1">${col1}</g>${pin(28,410,'E')}</g>
+    <g class="part part-D">${moving}</g>
+    ${tapRing}
+    </g>
+  </svg>`;
+}
+function heroTracks(){
+  const SX2=89-118,SY2=249-316;  /* tile offset from queue front to slot 2 */
+  const tr=[
+    ['.hscene','opacity',[[0,0],[.35,1],[HERO_D-.45,1],[HERO_D,0]]],
+    ['.htap','opacity',[[0,0],[.7,0],[.8,.9],[1.25,0]]],['.htap','transform',[[.7,'scale(.5)'],[1.25,'scale(1.35)']]],
+    ['.mv','transform',[[1.0,T(0,0)],[1.6,T(SX2,SY2)]]],
+    ['.c1','transform',[[1.7,T(0,0)],[2.1,T(0,-46)]]],
+    ['.c1r1','opacity',[[0,.55],[1.7,.55],[2.1,1]]]
+  ];
+  ANT_T.forEach((t,i)=>{
+    const [tx,ty]=ANT_TGT[i],dx=tx-NEST[0],dy=ty+11-NEST[1];
+    tr.push([`.ant${i}`,'opacity',[[0,0],[t,0],[t+.1,1],[t+ANT_GO+ANT_BACK-.1,1],[t+ANT_GO+ANT_BACK,0]]]);
+    tr.push([`.ant${i}`,'transform',[[t,T(0,0)],[t+ANT_GO,T(dx,dy)],[t+ANT_GO+.15,T(dx,dy)],[t+ANT_GO+ANT_BACK,T(0,0)]]]);
+    tr.push([`.carry${i}`,'opacity',[[0,0],[t+ANT_GO,0],[t+ANT_GO+.08,1]]]);
+    tr.push([`.hx${i}`,'opacity',[[0,1],[t+ANT_GO,1],[t+ANT_GO+.08,0]]]);
+  });
+  /* the number drops by 1 each time an ant leaves the nest: text cd k shows between ANT_T[k-1] and ANT_T[k] */
+  [0,1,2,3,4].forEach(k=>{
+    const on=k?ANT_T[k-1]:0,off=k<4?ANT_T[k]:null;
+    const fr=k?[[0,0],[on,0],[on+.08,1]]:[[0,1]];
+    if(off!=null)fr.push([off,1],[off+.08,0]);
+    tr.push([`.mv .cd${k}`,'opacity',fr]);
+  });
+  const last=ANT_T[ANT_T.length-1]+.35;
+  tr.push(['.mv','opacity',[[0,1],[last,1],[last+.35,0]]]);
+  return tr;
+}
+let heroAnims=[];
+function startHero(){
+  heroAnims.forEach(a=>{try{a.cancel();}catch(e){}});heroAnims=[];
+  const f=$('#field');if(!f||!Element.prototype.animate)return;
+  heroTracks().forEach(([sel,prop,frames])=>{
+    f.querySelectorAll(sel).forEach(el=>{try{heroAnims.push(el.animate(kfs(frames,prop,HERO_D),{duration:HERO_D*1000,iterations:Infinity}));}catch(e){}});
+  });
+  if(paused||reduceMotion)heroAnims.forEach(a=>{try{a.pause();a.currentTime=2600;}catch(e){}});
+}
+
+/* ---------- win-screen bonus gauge ---------- */
+const MULT=[2,3,5,3,2],GX=130,GY=132,GR=112,Gr=60;
+const f1=n=>+(+n).toFixed(1);
+function gaugeSVG(label){
+  const P=(rad,deg)=>{const a=deg*Math.PI/180;return [f1(GX+rad*Math.cos(a)),f1(GY-rad*Math.sin(a))];};
+  let s='';
+  MULT.forEach((m,i)=>{
+    const a1=180-36*i,a2=180-36*(i+1);
+    const [x1,y1]=P(GR,a1),[x2,y2]=P(GR,a2),[x3,y3]=P(Gr,a2),[x4,y4]=P(Gr,a1);
+    s+=`<path class="gseg g${m}" data-seg="${i}" d="M${x1} ${y1}A${GR} ${GR} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${Gr} ${Gr} 0 0 0 ${x4} ${y4}Z"/>`;
+    const [lx,ly]=P((GR+Gr)/2,(a1+a2)/2);
+    s+=`<text class="glab${m===5?' l':''}" x="${lx}" y="${ly}" dy=".35em">×${m}</text>`;
+  });
+  return `<svg viewBox="0 0 260 146" role="img" aria-label="${esc(label)}">${s}
+    <g id="needle"><path class="needle" d="M${GX-4} ${GY}L${GX} ${GY-GR+8}L${GX+4} ${GY}Z"/></g><circle class="hub" cx="${GX}" cy="${GY}" r="10"/>
+    ${pin(12,22,'A')}${pin(GX+28,GY+2,'B')}</svg>`;
+}
+const G={swing:false,th:0,t0:0,raf:0,res:null};
+const PERIOD=1.7,AMP=84;
+const segOf=th=>Math.max(0,Math.min(4,Math.floor((th+90)/36)));
+function gaugeMsg(l){
+  const ui=UI[l];
+  if(G.res==='bonus')return ui.gRes(MULT[segOf(G.th)]);
+  if(G.res==='next')return ui.gNext;
+  return G.swing?ui.gTap:ui.gStart;
+}
+function setNeedle(){const n=document.getElementById('needle');if(n)n.setAttribute('transform',`rotate(${G.th.toFixed(2)} ${GX} ${GY})`);}
+function gaugeTick(ts){
+  if(!G.swing){G.raf=0;return;}
+  if(!G.t0)G.t0=ts;
+  G.th=AMP*Math.sin((ts-G.t0)/1000*Math.PI*2/PERIOD);
+  setNeedle();
+  G.raf=requestAnimationFrame(gaugeTick);
+}
+function startSwing(){
+  const ph=Math.asin(Math.max(-1,Math.min(1,G.th/AMP)));
+  G.t0=performance.now()-ph/(Math.PI*2/PERIOD)*1000;
+  G.swing=true;
+  if(!G.raf)G.raf=requestAnimationFrame(gaugeTick);
+}
+function gaugeUI(){
+  const g=$('#gauge');if(!g)return;
+  const ui=UI[lang];
+  g.classList.toggle('stopped',!G.swing);
+  const on=!G.swing&&G.res==='bonus'?segOf(G.th):-1;
+  $$('.gseg',g).forEach(p=>p.classList.toggle('on',+p.dataset.seg===on));
+  const b=$('#gBonus');if(b)b.textContent=G.swing?ui.bonus:(G.res?ui.again:ui.swing);
+  const r=$('#gRes');if(r)r.innerHTML=gaugeMsg(lang);
+  setNeedle();
+}
+
+/* ---------- page content (English, Vietnamese) ---------- */
+let paused=false;
+function view(l){
+  const vi=l==='vi';
+  const t=(en,v)=>vi?v:en;
+  const ui=UI[l];
+  const ul=items=>`<ul class="bl">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  const ol=items=>`<ol class="steps">${items.map(i=>`<li>${i}</li>`).join('')}</ol>`;
+  const params=items=>`<ul class="params">${items.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`;
+  const nm=(en,v)=>vi?`${v} <span class="orig">${en}</span>`:en;
+  const ent=(name,body,tags,dm)=>`<div class="ent"><div class="ent-h"><h4>${name}</h4>${tags?`<p class="tags">${[].concat(tags).map(x=>`<span>${x}</span>`).join(' ')}</p>`:''}${dm||''}</div><div class="ent-b">${body}</div></div>`;
+  const defs=pairs=>`<dl class="defs">${pairs.map(([a,b])=>`<div class="blk"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+  const table=(label,heads,rows,cls)=>`<div class="tbl ${cls||''}" tabindex="0" role="region" aria-label="${esc(label)}"><table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th scope="row">${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const popup=(text,v)=>`<span class="popup" lang="en">${text}</span>${vi?`<span class="gloss">${v}</span>`:''}`;
+  const dash=`<span class="dash">–</span>`;
+  const lvl=n=>`<span class="lvl">${n}</span>`;
+  const tbd=`<span class="dash">${t('TBD','Chưa chốt')}</span>`;
+  const wip=`<span class="wip">${ui.wip}</span>`;
+  const unlock=n=>t(`Unlocks at level ${n}`,`Mở ở màn ${n}`);
+  const unlockB=n=>[unlock(n),t(`3 free`,`Tặng 3 lượt`)];
+  const hap=n=>n?`<span class="hap"><i aria-hidden="true" data-nosearch>${'●'.repeat(n)+'○'.repeat(3-n)}</i>${[0,t('Weak','Nhẹ'),t('Medium','Vừa'),t('Strong','Mạnh')][n]}</span>`:dash;
+
+  /* placeholder: shows as a dashed box until it is replaced with the game's real content */
+  const ph=(en,v)=>`<span class="ph">${t(en,v)}</span>`;
+
+  /* names reused across sections: rename to the game's elements and boosters, add or remove keys as needed */
+  /* Miner Flow has no elements or boosters yet: 1.4, 1.5, 2.3, 2.4, 3.3 and 3.4 stay empty until the team adds them */
+  const N={};
+  const P={};
+  const later=`<p class="sec-intro">${t('Not designed yet. To be added later.','Chưa có. Sẽ bổ sung sau.')}</p>`;
+
+  const B={};
+
+  /* ===== 1. Game mechanics ===== */
+  /* PER GAME: 1.1, 1.2, 1.4 and 1.5 describe this game's own rules. */
+  B['gameplay-overview']=
+    ent(t('How it plays','Cách chơi'),ul([
+      t(`A pixel picture sits on the board. The player taps tiles to send ants of the same color out of the nest.`,
+        `Một bức tranh pixel nằm trên bàn chơi. Người chơi chạm vào các ô số để gọi kiến cùng màu ra khỏi tổ.`),
+      t(`Each ant carries one pixel block of its color back to the nest. The picture is taken apart from the outside in.`,
+        `Mỗi con kiến tha 1 khối pixel cùng màu về tổ. Bức tranh bị gỡ dần từ ngoài vào trong.`),
+      t(`The challenge is the tap order: there are only 5 slots, and a color whose blocks are still covered keeps its slot busy.`,
+        `Cái khó là thứ tự chạm: chỉ có 5 slot, và một màu có khối còn bị che sẽ chiếm slot mà không làm gì được.`)
+    ]))+
+    ent(t('Win and lose','Thắng và thua'),params([
+      [t('Win','Thắng'),t(`Every pixel block of the picture is carried to the nest. The board is empty.`,`Mọi khối pixel của bức tranh đã được tha về tổ. Bàn chơi trống.`)],
+      [t('Lose','Thua'),t(`TBD, not shown in the demo. To confirm: all 5 slots are full and no ant in them can reach a block of its color.`,
+        `TBD, video chưa có. Cần xác nhận: cả 5 slot đều đầy và không con kiến nào trong đó tới được khối cùng màu.`)],
+      [t('Session','Thời lượng'),t('TBD (demo: level 6 takes about 55 s at 2x speed).','TBD (demo: màn 6 mất khoảng 55 giây ở tốc độ 2x).')]
+    ]));
+
+  B['main-game-mechanics']=
+    ent(nm('Pixel picture','Bức tranh pixel'),ul([
+      t(`A picture made of small square blocks, in the board at the top of the screen. Each block has one color.`,
+        `Bức tranh gồm nhiều khối vuông nhỏ, nằm trong bàn chơi ở phía trên màn hình. Mỗi khối có một màu.`),
+      t(`Colors in the demo: blue, light blue, purple, white, orange. Picture and size per level: TBD.`,
+        `Màu trong demo: xanh dương, xanh nhạt, tím, trắng, cam. Hình và kích thước mỗi màn: TBD.`),
+      t(`Only a block on the outside of the picture can be taken. A block inside waits until the blocks around it are gone.`,
+        `Chỉ lấy được khối nằm ở mép ngoài của bức tranh. Khối bên trong phải chờ các khối bao quanh được lấy hết.`),
+      t(`Example from the demo: the white belly stays until the blue and light blue outline around it is cleared.`,
+        `Ví dụ trong demo: phần bụng trắng chỉ được lấy sau khi viền xanh dương và xanh nhạt bao quanh đã hết.`)
+    ]))+
+    ent(nm('Tile queues','Hàng ô số'),ul([
+      t(`Columns of tiles under the slots (4 in the demo). Each tile has a color and a number.`,
+        `Các cột ô số nằm dưới hàng slot (demo có 4 cột). Mỗi ô có một màu và một con số.`),
+      t(`The number is how many blocks of that color the tile will collect. Numbers in the demo: 2 to 50. Per level: TBD.`,
+        `Con số là số khối cùng màu mà ô đó sẽ lấy. Số trong demo: từ 2 tới 50. Theo màn: TBD.`),
+      t(`Only the front tile of each column can be tapped. It looks raised. The tiles behind it look flat.`,
+        `Chỉ chạm được ô đầu của mỗi cột. Ô đầu trông nổi lên. Các ô phía sau trông phẳng.`),
+      t(`Tap the front tile: it moves to the leftmost empty slot. The column moves up by one.`,
+        `Chạm ô đầu: ô bay lên slot trống ngoài cùng bên trái. Cả cột dồn lên một ô.`),
+      t(`All slots full: what a tap does is TBD (not in the demo).`,`Hết slot trống: chạm vào thì thế nào: TBD (video chưa có).`)
+    ]))+
+    ent(nm('Slots','Hàng slot'),ul([
+      t(`A row of 5 slots between the nest and the tile queues.`,`Một hàng 5 slot nằm giữa tổ kiến và các hàng ô số.`),
+      t(`A tile in a slot sends ants of its color. Every slot works at the same time.`,`Ô số trong slot gọi kiến cùng màu ra. Mọi slot chạy cùng lúc.`),
+      t(`The number drops by 1 each time one of its ants leaves the nest.`,`Con số giảm 1 mỗi khi một con kiến của ô đó rời tổ.`),
+      t(`No reachable block of its color: no ant leaves, the number stays, and the tile keeps the slot.`,
+        `Không còn khối cùng màu nào lấy được: không có kiến đi ra, con số đứng yên và ô vẫn giữ slot.`),
+      t(`At 0 the tile lifts out and the slot is free again. Slots do not shift left.`,`Về 0 thì ô bay lên biến mất và slot trống lại. Các slot không dồn sang trái.`)
+    ]))+
+    ent(nm('Nest and ants','Tổ và kiến'),ul([
+      t(`The nest is a hole under the board, in the middle. Every ant comes out of it and goes back into it.`,
+        `Tổ là một cái lỗ dưới bàn chơi, ở giữa. Mọi con kiến đi ra từ đây và quay về đây.`),
+      t(`An ant has the color of its tile. It walks to a reachable block of that color, picks it up and carries it home.`,
+        `Kiến có màu của ô số gọi nó. Kiến đi tới một khối cùng màu lấy được, nhấc khối lên và tha về tổ.`),
+      t(`1 ant carries 1 block. Ants walk along the edge of the board to reach the far sides of the picture.`,
+        `1 con kiến tha 1 khối. Kiến đi men theo mép bàn chơi để tới các phía xa của bức tranh.`),
+      t(`Which block an ant picks first, and walking speed: TBD (demo: the side closest to the nest goes first).`,
+        `Kiến chọn khối nào trước, và tốc độ đi: TBD (demo: phía gần tổ nhất bị lấy trước).`)
+    ]))+
+    ent(nm('HUD','HUD'),ul([
+      t(`Top: Pause button, level number, 2x speed button.`,`Phía trên: nút Pause, số màn, nút tốc độ 2x.`),
+      t(`2x speed: grey when off, green when on, with a timer under it (demo: 19m:36s counting down). How the player gets it: TBD.`,
+        `Tốc độ 2x: xám khi tắt, xanh lá khi bật, có đồng hồ bên dưới (demo: 19m:36s đếm ngược). Cách người chơi có được: TBD.`)
+    ]));
+
+  /* FIXED: 1.3 is shared logic across projects. Keep it as it is and only change the numbers. */
+
+  /* 1.3 uses panels, tiles and a small flow chart so each system and each of its parts stands apart */
+  const sys=(name,body,tags)=>ent(name,body,tags).replace('<div class="ent">','<div class="ent sys">');
+  const panel=(title,body,sub)=>`<div class="gbox"><h5 class="gbox-h blk">${title}${sub?`<small>${sub}</small>`:''}</h5>${body}</div>`;
+  const tiles=items=>`<ul class="tiles">${items.map(([v,k,cls])=>`<li${cls?` class="${cls}"`:''}><span class="tv">${v}</span><span class="tk">${k}</span></li>`).join('')}</ul>`;
+  const kv=pairs=>`<dl class="kv">${pairs.map(([k,v])=>`<div class="blk"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const lead=x=>`<p class="lead">${x}</p>`;
+
+  /* 1.3 order: hearts, element unlock progress, RV slot, level loop back, revive. Miner Flow has no win screen bonus. */
+  B['additional-mechanics']=
+    sys(nm('Heart system (lives)','Hệ thống tim'),
+      lead(t(`Limits how often the player can lose and replay. Lives refill over time.`,
+             `Giới hạn số lần thua và chơi lại. Tim tự hồi theo thời gian.`))+
+      tiles([
+        ['5',t('Maximum lives','Số tim tối đa')],
+        [t('20 min','20 phút'),t('To refill one life','Để hồi 1 tim')]
+      ])+
+      table(t('Heart rules','Quy tắc tim'),[t('When','Khi'),t('Lives','Tim')],[
+        [t('Below 5 lives','Dưới 5 tim'),t('+1 every 20 min, stops at 5','+1 mỗi 20 phút, dừng khi đủ 5')],
+        [t('Lose and restart · Restart manually · Exit to Home','Thua rồi chơi lại · Tự chơi lại · Thoát về màn hình chính'),'−1'],
+        [t('Unlimited lives active','Đang có tim vô hạn'),t('No change','Không đổi')]
+      ],'compact')+
+      panel(t('Unlimited lives','Tim vô hạn'),
+        kv([
+          [t('Source','Nguồn'),t(`IAP packs (Unlimited lives column in 6.1).`,`Các gói IAP (cột Tim vô hạn ở mục 6.1).`)],
+          [t('While active','Khi đang có'),t(`No life is lost. The HUD heart shows ∞ and the timer.`,`Không mất tim. Tim trên HUD hiện ∞ kèm đồng hồ.`)],
+          [t('Timer','Đồng hồ'),t(`Real time, also while the game is closed.`,`Theo giờ thực, kể cả khi tắt game.`)],
+          [t('Stacking','Cộng dồn'),t(`New time adds to the time left (2 h + 6 h = 8 h).`,`Thời gian mới cộng vào thời gian còn lại (2 giờ + 6 giờ = 8 giờ).`)],
+          [t('When it ends','Khi hết giờ'),t(`Normal life count and refill resume.`,`Số tim và việc hồi tim trở lại bình thường.`)]
+        ])+
+        table(t('Unlimited lives timer format','Định dạng đồng hồ tim vô hạn'),
+          [t('Time left','Thời gian còn lại'),t('Format','Định dạng'),t('Example','Ví dụ')],
+          [[t('≥ 1 day','≥ 1 ngày'),'<code>xxd</code>','<code>2d</code>'],
+           [t('≥ 1 hour','≥ 1 giờ'),'<code>xxh yym</code>','<code>12h 23m</code>'],
+           [t('< 1 hour','< 1 giờ'),'<code>mm:ss</code>','<code>15:12</code>']],'compact')))+
+
+    sys(nm('Element unlock progress system','Thanh tiến độ mở khóa yếu tố'),
+      lead(t(`A bar on the Victory screen: levels left until the next element unlocks.`,
+             `Thanh trên màn hình chiến thắng: còn bao nhiêu màn nữa thì mở yếu tố tiếp theo.`))+
+      panel(t('UI','Giao diện'),
+        `<div class="upm" role="img" data-nosearch aria-label="${esc(t('Sketch of the module: part A is a progress bar filled to 3 of 5, part B is a square icon box at its right end.','Hình minh họa: phần A là thanh tiến độ đang ở mức 3 trên 5, phần B là ô vuông chứa biểu tượng ở đầu bên phải.'))}">
+           <div class="upm-w bar"><span class="pinl upm-pin">A</span><div class="upm-bar"><div class="upm-fill"></div><span class="upm-n">3/5</span></div></div>
+           <div class="upm-w"><span class="pinl upm-pin">B</span><div class="upm-box">${cap(7,'?')}</div></div>
+         </div>
+         <p class="upm-cap">${t('Sketch: the bar after level 7 in the example below.','Minh họa: thanh sau màn 7 trong ví dụ bên dưới.')}</p>
+         <ul class="parts">
+           <li><span class="pinl" data-nosearch>A</span><span><b>${nm('Progress bar','Thanh tiến độ')}</b><span class="d">${t(
+             `Green fill, <code>{current}/{total}</code> centered.`,
+             `Phần đã đạt tô xanh lá, <code>{current}/{total}</code> ở giữa.`)}</span></span></li>
+           <li><span class="pinl" data-nosearch>B</span><span><b>${nm('Feature icon box','Ô biểu tượng')}</b><span class="d">${t(
+             `The next element to unlock.`,
+             `Yếu tố sắp được mở.`)}</span></span></li>
+         </ul>`)+
+      panel(t('Logic','Cách hoạt động'),
+        kv([
+          [t('Shows','Hiện'),t(`Each time the Victory screen opens.`,`Mỗi lần màn hình chiến thắng mở.`)],
+          [t('Hidden','Ẩn'),t(`All elements unlocked: hide the module, re-center the UI.`,`Đã mở hết yếu tố: ẩn phần này, căn giữa lại giao diện.`)],
+          [nm('Total','Tổng'),`<code>${t('next unlock level − previous unlock level','màn mở tiếp theo − màn mở trước đó')}</code>`],
+          [nm('Current','Hiện tại'),`<code>${t('completed level − previous unlock level + 1','màn vừa xong − màn mở trước đó + 1')}</code>`]
+        ]))+
+      panel(t('Example','Ví dụ'),
+        `<div class="lvgrid">
+           <div class="lvrow blk"><span class="lvk">${t('Progress bar shows','Thanh tiến độ hiện')}</span><div class="lvcells">${
+             [5,6,7,8,9].map((n,i)=>`<span class="fr">${i+1}/5<span class="sr"> ${t('after level','sau màn')} ${n}, </span></span>`).join('')}<span></span></div></div>
+           <div class="lvrow blk"><span class="lvk">${t('Level','Màn')}</span><div class="lvcells">${
+             [5,6,7,8,9,10].map(n=>`<span class="sq">${n}<span class="sr">, </span></span>`).join('')}</div></div>
+           <div class="lvrow blk"><span class="lvk">${t('New element unlocks','Mở yếu tố mới')}</span><div class="lvcells">${
+             [5,6,7,8,9,10].map(n=>n===5||n===10?`<span class="nw">${t('New','Mới')}<span class="sr"> ${t('at level','ở màn')} ${n}, </span></span>`:'<span></span>').join('')}</div></div>
+         </div>`+
+        `<p>${t(`Elements unlock at 5 and 10. After level 7 the bar shows “3/5”.`,`Yếu tố mở ở màn 5 và 10. Sau màn 7 thanh hiện “3/5”.`)}</p>`))+
+
+    sys(nm('Reward ads slot (RV Slot)','Ô quảng cáo thưởng'),
+      lead(t(`Watch a rewarded ad to get one extra slot in the level.`,
+             `Xem quảng cáo có thưởng để có thêm 1 ô trong màn.`))+
+      tiles([
+        ['5',t('Default slots (demo)','Số slot mặc định (theo demo)')],
+        ['TBD',t('Maximum slots with RV Slots','Số slot tối đa khi dùng ô quảng cáo')]
+      ]))+
+
+    sys(nm('Level loop back','Lặp lại màn chơi'),
+      lead(t(`After the last level, earlier levels replay. The level number keeps counting up.`,
+             `Sau màn cuối, game cho chơi lại các màn trước. Số màn vẫn tăng dần.`))+
+      tiles([
+        ['40',t('Last level','Màn cuối cùng')],
+        ['21',t('Loop starts from','Bắt đầu lặp từ màn')],
+        ['20',t('Levels per loop (21–40)','Số màn mỗi vòng (21–40)')]
+      ])+
+      panel(t('Level mapping','Cách tính màn'),
+        `<p><code>${t('content level = 21 + (shown level − 41) mod 20, for shown ≥ 41','màn nội dung = 21 + (màn hiển thị − 41) mod 20, khi hiển thị ≥ 41')}</code></p>`+
+        table(t('Level loop back examples','Ví dụ lặp lại màn'),[t('Shown level','Màn hiển thị'),'40','41','42','…','60','61'],
+          [[t('Content level','Màn nội dung'),'40','21','22','…','40','21']],'compact'))+
+      panel(t('Rules','Quy tắc'),ul([
+        t(`All UI and level checks (offers, remote config) use the shown level.`,`Mọi giao diện và điều kiện theo màn (ưu đãi, cấu hình từ xa) dùng màn hiển thị.`),
+        t(`Looped levels play like any level: same rewards, hearts, revive.`,`Màn lặp chơi như mọi màn: cùng thưởng, tim, hồi sinh.`),
+        t(`An update that adds levels: players inside the new range play the real level.`,`Bản cập nhật thêm màn: người chơi trong khoảng màn mới chơi đúng màn đó.`),
+        t(`Analytics logs both shown and content level.`,`Analytics ghi cả màn hiển thị và màn nội dung.`)
+      ])+`<p class="note">${t(`Remote config: <code>level_loop_last_level</code>, <code>level_loop_start_level</code>.`,`Cấu hình từ xa: <code>level_loop_last_level</code>, <code>level_loop_start_level</code>.`)}</p>`))+
+
+    sys(nm('Revive','Hồi sinh'),
+      lead(t(`When the player loses, one more chance to continue the same attempt. Shows before the lose screen.`,
+             `Khi thua, người chơi có thêm một cơ hội chơi tiếp lượt đang chơi. Hiện trước màn hình thua.`))+
+      tiles([
+        ['900',t('Coins for the 1st revive','Xu cho lần hồi sinh đầu')],
+        ['1',t('Revive by ad per attempt','Lần hồi sinh bằng quảng cáo mỗi lượt')]
+      ])+
+      panel(t('Options','Lựa chọn'),
+        table(t('Revive options','Lựa chọn hồi sinh'),[t('Option','Lựa chọn'),t('Cost','Giá'),t('Limit and notes','Giới hạn và ghi chú')],[
+          [t('Coins','Xu'),t(`<code>revive_base_cost</code> (900), × <code>revive_cost_growth</code> per extra revive`,`<code>revive_base_cost</code> (900), × <code>revive_cost_growth</code> mỗi lần thêm`),t('Not enough coins → store, then back','Không đủ xu → cửa hàng, rồi quay lại')],
+          [t('Rewarded ad','Quảng cáo có thưởng'),t('Free','Miễn phí'),t(`<code>revive_max_ads_per_attempt</code> (1), then hidden`,`<code>revive_max_ads_per_attempt</code> (1), sau đó ẩn`)],
+          [t('Give up','Bỏ cuộc'),dash,t('→ Lose screen','→ Màn hình thua')]
+        ],'compact'))+
+      panel(t('On revive','Khi hồi sinh'),ul([
+        t(`Continue from where it stopped. No restart, no life lost.`,`Chơi tiếp từ chỗ dừng. Không chơi lại, không mất tim.`),
+        t(`What the revive clears to free the player: TBD (no booster yet).`,`Hồi sinh gỡ gì để người chơi đi tiếp: TBD (chưa có booster).`),
+        t(`Revive count and price reset on a new attempt.`,`Số lần và giá hồi sinh tính lại khi bắt đầu lượt mới.`),
+        t(`Ad or purchase fails: back to the popup.`,`Quảng cáo hoặc giao dịch lỗi: quay lại popup.`)
+      ])));
+
+  /* PER GAME: one caption per entry in DEMOS, same keys. These are the Caps Sorting captions for the example demos. */
+  const DCAP={
+    hidden:t('The box reaches the top of its queue and reveals its color.','Hộp lên tới đầu hàng chờ và hiện màu.'),
+    locked:t('Two boxes are sent, the number hits 0 and the item can be picked.','Đưa 2 hộp lên, con số về 0 và vật phẩm được nhặt.'),
+    linked:t('Both boxes reach the top, the link breaks and they can be sent.','Hai hộp cùng lên đầu hàng chờ, liên kết được gỡ và cả hai được đưa lên.'),
+    door:t('Two boxes are sent, the number hits 0 and the doors swap.','Đưa 2 hộp lên, con số về 0 và hai cửa đổi trạng thái.'),
+    lockedBox:t('Other boxes are sent until the number hits 0, then the box can go up.','Đưa các hộp khác lên tới khi con số về 0, sau đó hộp được đưa lên.'),
+    blockQueue:t('Other queues send two boxes, then the block moves to another queue.','Các hàng khác đưa 2 hộp lên, sau đó vật chặn chuyển sang hàng khác.'),
+    lockedSlot:t('A box skips the locked slot. When the number hits 0, the slot opens.','Hộp bỏ qua ô bị khóa. Khi con số về 0, ô được mở.'),
+    hand:t('The player taps a box deep in a queue. It jumps to a slot and clears at once.','Người chơi chạm vào một hộp nằm sâu trong hàng chờ. Hộp nhảy lên ô và được dọn ngay.'),
+    shuffle:t('The queues mix, and a box that matches the conveyor comes to the top.','Các hàng chờ được xáo lại, một hộp hợp màu với băng chuyền được đưa lên đầu.'),
+    magnet:t('The player taps a box in a slot. It pulls in its matching items, clears and frees the slot.','Người chơi chạm vào một hộp trong ô. Hộp hút hết vật phẩm cùng màu, biến mất và nhường lại ô.')
+  };
+  /* demo(key) shows DEMOS[key] with its DCAP caption; pass a caption as the second argument to override it */
+  const demo=(k,c)=>{const cp=c||DCAP[k]||'';return DEMOS[k]?`<figure class="demo" data-demo="${k}"><div class="demo-box"><svg viewBox="0 0 200 196" role="img" aria-label="${esc(cp.replace(/<[^>]+>/g,''))}"><g class="scene">${DEMOS[k].svg()}</g></svg>`+
+    `<button type="button" class="demo-btn" aria-pressed="false" aria-label="${esc(ui.pauseDemo)}"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg></button></div>`+
+    `<figcaption>${cp}</figcaption></figure>`:'';};
+  /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')). Empty for now. */
+  B['elements-mechanics']=later;
+
+  /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')). Empty for now. */
+  B['booster-mechanics']=later;
+
+  /* ===== 2. FTUE & tutorial ===== */
+  B['ftue--tutorial']=`<p class="sec-intro">${t(
+    `FTUE stands for first-time user experience: what a player goes through the first time they open the game.`,
+    `FTUE (First-Time User Experience) là trải nghiệm của người chơi trong lần đầu tiên mở game.`)}</p>`;
+
+  /* FIXED: how the FTUE system works is the same across projects */
+  B['ftue-logic']=defs([
+    [t('Goal','Mục tiêu'),
+     t(`Teach the core loop fast, one mechanic at a time.`,
+       `Dạy vòng chơi chính thật nhanh, mỗi lần một cơ chế.`)],
+    [nm('Input masking','Khóa thao tác'),
+     t(`An overlay blocks taps outside the target. The HUD stays usable.`,
+       `Lớp mờ chặn mọi chạm ngoài vùng chỉ định. HUD vẫn bấm được.`)],
+    [nm('State machine','Đi theo từng bước'),
+     t(`One step at a time. The next step starts only when the current one is done.`,
+       `Từng bước một. Bước sau chỉ bắt đầu khi bước hiện tại xong.`)],
+    [nm('Highlight','Khung nổi bật'),
+     t(`A box marks the only place the player can tap.`,
+       `Khung sáng đánh dấu chỗ duy nhất được chạm.`)],
+    [t('Progress save','Lưu tiến độ'),
+     t(`Saved steps are skipped if the player quits and comes back.`,
+       `Các bước đã lưu được bỏ qua khi người chơi thoát rồi vào lại.`)]
+  ]);
+
+  /* PER GAME: the first and last two rows are the same in every project; replace the middle rows */
+  B['ftue-steps']=table(t('FTUE steps','Các bước FTUE'),
+    [t('Step','Bước'),t('Complete condition','Điều kiện hoàn thành'),t('Highlight','Phần được làm nổi bật'),t('Text box','Nội dung hộp thoại'),t('Progress save','Lưu tiến độ')],
+    [
+      [t('Load the level','Tải màn chơi'),t('The game loads into level 1.','Trò chơi vào màn 1.'),dash,dash,dash],
+      [t('Terms &amp; Conditions / Privacy Policy','Điều khoản / Chính sách quyền riêng tư'),
+       t('The player taps to agree to the Terms &amp; Conditions / Privacy Policy.','Người chơi chạm đồng ý với Điều khoản / Chính sách quyền riêng tư.'),dash,dash,dash],
+      [t('Tap a tile','Chạm ô số'),t('The player taps the highlighted front tile. It moves to a slot and its ants come out.','Người chơi chạm ô đầu được làm nổi bật. Ô bay lên slot và kiến bắt đầu đi ra.'),
+       t('One front tile','Một ô đầu hàng'),tbd,dash],
+      [t('Watch the ants','Xem kiến tha khối'),t('Ants carry blocks of the tile’s color to the nest until the number hits 0.','Kiến tha các khối cùng màu về tổ cho tới khi con số về 0.'),
+       t('The picture and the nest','Bức tranh và tổ kiến'),tbd,dash],
+      [t('Level complete','Hoàn thành màn'),t('Every block of the picture is in the nest.','Mọi khối của bức tranh đã về tổ.'),dash,dash,t('Yes','Có')]
+    ],'wide steps-tbl');
+
+  /* PER GAME: one row per element, in unlock order. Empty for now. */
+  B['element-tutorial']=later;
+
+  /* PER GAME: one row per booster. Empty for now. */
+  B['booster-tutorial']=later;
+
+  /* PER GAME: every element and booster with its unlock level, sorted by level */
+  const stops=[
+    [1,t('First tutorial','Hướng dẫn đầu tiên'),'ftue','ftue-steps','FTUE']
+  ];
+  B['ftue--tutorial:after']=`<div class="glance">
+    <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
+    <p>${t('Sections 2.2 to 2.4 on one line, in level order.','Gom các mục 2.2 đến 2.4 trên một dòng, theo thứ tự màn chơi.')}</p>
+    <ol class="timeline">${stops.map(s=>`<li class="${s[2]}"><span class="lv">${t('Level','Màn')} ${s[0]}</span><span class="nm"><a href="#${s[3]}">${s[1]}</a></span><span class="kd">${s[4]||(s[2]==='boost'?t('Booster','Công cụ hỗ trợ'):t('Element','Yếu tố đặc biệt'))}</span></li>`).join('')}</ol>
+  </div>`;
+
+  /* ===== 3. Object set & animation ===== */
+  /* PER GAME */
+  B['game-concept']=`<p>${t('A colony of ants takes a pixel picture apart, block by block, and carries it home. Warm, bright look: orange checker background, cream board, chunky 3D blocks and cartoon ants. Based on the reference video; whether Miner Flow keeps ants or uses miners is TBD. Concept art: TBD.',
+    'Một đàn kiến gỡ bức tranh pixel từng khối một và tha về tổ. Hình ảnh tươi, ấm: nền ca rô cam, bàn chơi màu kem, khối 3D dày và kiến hoạt hình. Dựa theo video tham khảo; Miner Flow giữ kiến hay đổi sang thợ mỏ: TBD. Concept art: TBD.')}</p>`;
+
+  /* Miner Flow demo colors: tiles, ants and pixel blocks share them. White has no c-class, so its swatch is set inline. */
+  const colors=[[2,t('Blue','Xanh dương')],[8,t('Light blue','Xanh nhạt')],[7,t('Purple','Tím')],[6,t('Orange','Cam')]];
+  const anim=n=>t('Animation '+n,'Chuyển động '+n);
+  B['core-game-object-concept']=
+    ent(t('Color list','Bảng màu'),
+      `<p>${t('Tiles, ants and pixel blocks share one color list. These are the colors seen in the demo. Full list per level: TBD.','Ô số, kiến và khối pixel dùng chung một bảng màu. Đây là các màu thấy trong demo. Danh sách đầy đủ theo màn: TBD.')}</p>
+       <ol class="colors">${colors.map(([c,n],i)=>`<li>${cap(c,i+1)}<span><span class="sr">${i+1}: </span>${n}</span></li>`).join('')}<li><span class="cap" style="--cc:#F3F1EA;--on:#18203A" data-nosearch><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cap"/></svg><b>5</b></span><span><span class="sr">5: </span>${t('White','Trắng')}</span></li></ol>`)+
+    ent(nm('Tile','Ô số'),params([
+      [anim(1),t('Tap: the tile flies from its column to the slot.','Chạm: ô bay từ cột lên slot.')],
+      [anim(2),t('Number hits 0: the tile lifts up and fades out.','Số về 0: ô nhấc lên rồi mờ dần.')]
+    ]))+
+    ent(nm('Ant','Kiến'),params([
+      [anim(1),t('A stream of ants walks out of the nest, one after another.','Một dòng kiến lần lượt bò ra khỏi tổ.')],
+      [anim(2),t('Picks a block: the block lifts onto its back. It walks home and goes into the nest.','Lấy khối: khối được nhấc lên lưng kiến. Kiến bò về và chui vào tổ.')]
+    ]))+
+    ent(nm('Pixel block','Khối pixel'),params([
+      [anim(1),t('Taken: the block leaves the picture with the ant.','Bị lấy: khối rời bức tranh cùng con kiến.')]
+    ]))+
+    ent(nm('Nest','Tổ kiến'),params([
+      [anim(1),t('A block arrives: small sparkle at the nest.','Có khối về tổ: lóe sáng nhỏ ở miệng tổ.')]
+    ]));
+
+  const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
+  B['element-object-concept']=later;
+
+  B['booster-object-concept']=later;
+
+  /* ===== 4. SFX & haptics ===== */
+  /* FIXED: the UI rows are the same in every project. PER GAME: replace the core, element and booster rows.
+     Haptic: 0 none, 1 weak, 2 medium, 3 strong */
+  const cat={ui:t('UI','Giao diện (UI)'),core:t('Core game SFX','Lối chơi chính'),el:t('Element SFX','Yếu tố đặc biệt'),bo:t('Booster SFX','Công cụ hỗ trợ')};
+  const sfx=[
+    ['BGM In Game','ui',t('Gameplay starts','Bắt đầu vào chơi'),0],
+    ['BGM Home','ui',t('The home scene is open','Đang ở màn hình chính'),0],
+    ['Win Level','ui',t('The player wins the level','Người chơi thắng màn'),3],
+    ['Lose Level','ui',t('The player is temporarily stuck','Người chơi tạm thời bị kẹt'),3],
+    ['Tap','ui',t('The player taps the screen','Người chơi chạm vào màn hình'),1],
+    ['Coin Reward','ui',t('The player earns coins','Người chơi nhận xu'),0],
+    ['Booster Reward','ui',t('The player earns a booster','Người chơi nhận công cụ hỗ trợ'),0],
+    ['Tile Tap','core',t('The player taps a tile and it flies to a slot','Người chơi chạm ô số và ô bay lên slot'),2],
+    ['Block Pick','core',t('An ant picks up a pixel block','Kiến nhấc một khối pixel'),0],
+    ['Block Home','core',t('An ant brings a block into the nest','Kiến tha khối vào tổ'),0],
+    ['Tile Clear','core',t('A tile hits 0 and leaves its slot','Ô số về 0 và rời slot'),2]
+  ];
+  B['sfx--haptics']=table(t('SFX and haptics','Âm thanh và rung'),
+    [t('Name','Tên'),t('Category','Nhóm'),t('Plays when','Phát khi'),t('Haptic','Rung')],
+    sfx.map(r=>[`<span lang="en">${r[0]}</span>`,`<span class="cat">${cat[r[1]]}</span>`,r[2],hap(r[3])]));
+
+  /* ===== 5. Remote config ===== */
+  /* FIXED: keep every key. Only change the values for the new game. */
+  const rcHeads=[t('Key','Key'),t('Description','Mô tả'),t('Value','Giá trị'),t('Unit','Đơn vị')];
+  const rc=(name,rows)=>ent(name,table(name,rcHeads,
+    rows.map(([k,d,v,u])=>[`<code lang="en">${k}</code>`,d,v,u])));
+  const coin=t('coin','xu'),coins=t('coins','xu'),lives=t('lives','mạng'),boosters=t('boosters','công cụ');
+  const cost=u=>`${t('cost','giá')} · ${u}`,rew=u=>`${t('reward','thưởng')} · ${u}`;
+  const boost=(id,en,v,price)=>[
+    [`booster_${id}_coin_price`,t(`${en} booster — buy with coins — COST: coins paid`,`Công cụ ${v} — mua bằng xu — GIÁ: số xu phải trả`),price,cost(coins)],
+    [`booster_${id}_coin_amount`,t(`${en} booster — buy with coins — REWARD: boosters given`,`Công cụ ${v} — mua bằng xu — THƯỞNG: số công cụ nhận`),'3',rew(boosters)],
+    [`booster_${id}_ad_amount`,t(`${en} booster — watch ads — REWARD: boosters given`,`Công cụ ${v} — xem quảng cáo — THƯỞNG: số công cụ nhận`),'1',rew(boosters)]
+  ];
+  B['remote-config']=`<p class="sec-intro">${t(
+      `Values the team can change without releasing a new build.`,
+      `Các thông số mà đội có thể chỉnh mà không cần phát hành bản game mới.`)}</p>`+
+    rc(t('Level reward','Thưởng qua màn'),[
+      ['level_win_coin',t('Coins for completing a level','Số xu nhận khi hoàn thành màn'),'40',coin]
+    ])+
+    rc(t('Revive','Hồi sinh'),[
+      ['revive_base_cost',t('Coin cost of the 1st revive in an attempt','Số xu cho lần hồi sinh đầu tiên trong một lượt chơi'),'900',coin],
+      ['revive_cost_growth',t('Revive cost growth (next revive = current cost × this)','Mức tăng giá hồi sinh (lần sau = giá hiện tại × hệ số này)'),'1.00×','×'],
+      ['revive_max_ads_per_attempt',t('Max revives by ad in one attempt','Số lần hồi sinh bằng quảng cáo tối đa trong một lượt chơi'),'1',t('count','lần')]
+    ])+
+    rc(t('Level loop back','Lặp lại màn chơi'),[
+      ['level_loop_last_level',t('Last level. After it, the game loops back.','Màn cuối cùng. Sau màn này, game quay lại lặp màn.'),'40',t('level','màn')],
+      ['level_loop_start_level',t('Level the loop starts from','Màn bắt đầu vòng lặp'),'21',t('level','màn')]
+    ])+
+    rc(t('Lives','Mạng'),[
+      ['lives_max',t('Maximum lives','Số mạng tối đa'),'5',lives],
+      ['life_refill_minutes',t('Minutes to regenerate 1 life','Số phút để hồi 1 mạng'),'20',t('min','phút')]
+    ])+
+    rc(t('Lives refill — cost and reward (offered at 0 lives)','Nạp mạng — giá và thưởng (hiện khi còn 0 mạng)'),[
+      ['lives_refill_coin_cost',t('Refill with coins — COST: coins paid','Nạp bằng xu — GIÁ: số xu phải trả'),'900',cost(coins)],
+      ['lives_refill_coin_amount',t('Refill with coins — REWARD: lives given','Nạp bằng xu — THƯỞNG: số mạng nhận'),'5',rew(lives)],
+      ['lives_refill_ad_amount',t('Refill with ads — REWARD: lives given','Nạp bằng quảng cáo — THƯỞNG: số mạng nhận'),'1',rew(lives)]
+    ])+
+    rc(t('Boosters — cost and reward','Công cụ hỗ trợ — giá và thưởng'),[
+      ...boost('weak','Weak','yếu','900'),
+      ...boost('medium','Medium','vừa','1,200'),
+      ...boost('strong','Strong','mạnh','1,500')
+    ])+
+    rc(t('Unlock popups — offer unlock level','Popup mở khóa — màn mở ưu đãi'),[
+      ['starter_pack_unlock_level',t('Starter Pack (IAP) — level from which the offer popup can show','Gói Khởi đầu (IAP) — màn bắt đầu có thể hiện popup ưu đãi'),'12',t('level','màn')],
+      ['remove_ads_unlock_level',t('Remove Ads (IAP) — level from which the offer popup can show','Gỡ quảng cáo (IAP) — màn bắt đầu có thể hiện popup ưu đãi'),'15',t('level','màn')]
+    ]);
+
+  /* ===== 6. IAP & offers ===== */
+  /* FIXED: keep the logic. Per game, only change PID (the product ID prefix), prices and pack amounts if they differ.
+     6.1 lists every pack and 7.1 every popup, one row each. Add or change a pack or popup there first,
+     then give it a detail entry (6.3, 6.4 or section 7) only if its rules don't fit in one row.
+     popup-list (7.1) and popup-priority (7.2) are built here because they share pid() and see(). */
+  B['iap--offers']=`<p class="sec-intro">${t(`Packs and every popup that offers something (money, coins or rewarded ad). Keep the pack list (6.1) and popup list (7.1) up to date. Unlock levels are remote config.`,
+    `Các gói và mọi popup mời nhận ưu đãi (tiền, xu hoặc quảng cáo có thưởng). Luôn cập nhật danh sách gói (6.1) và danh sách popup (7.1). Màn mở khóa nằm trong cấu hình từ xa.`)}</p>`;
+  const pid=s=>`<code>${PID}.${s}</code>`;
+  const see=(id,n)=>`<a href="#${id}">${n}</a>`;
+  const bx=n=>t(`${n}× each booster`,`Mỗi công cụ ×${n}`);
+  const hr=n=>t(`${n} hour${n>1?'s':''}`,`${n} giờ`);
+  const packs=[
+    [t('Remove Ads','Gỡ quảng cáo')],
+    ['Remove Ads Pack',pid('remove_ads'),'1,500',bx(1),dash,t('No interstitial and banner ads, forever','Gỡ vĩnh viễn quảng cáo xen kẽ và banner'),'$5.99'],
+    [t('Limited Time Pack','Gói giới hạn thời gian')],
+    ['Starter Pack',pid('starter_pack'),'2,500',bx(2),hr(2),dash,'$1.99'],
+    [t('Special Pack','Gói đặc biệt')],
+    ['Small Pack',pid('pack_small'),'2,500',bx(2),hr(1),dash,'$4.99'],
+    ['Medium Pack',pid('pack_medium'),'10,000',bx(5),hr(2),dash,'$9.99'],
+    ['Ultra Pack',pid('pack_ultra'),'25,000',bx(10),hr(6),dash,'$24.99'],
+    [t('Gold Pack','Gói vàng')],
+    ['1,000 Gold',pid('coins_1K'),'1,000',dash,dash,dash,'$1.99'],
+    ['5,000 Gold',pid('coins_5K'),'5,000',dash,dash,dash,'$4.99'],
+    ['10,000 Gold',pid('coins_10K'),'10,000',dash,dash,dash,'$8.99'],
+    ['25,000 Gold',pid('coins_25K'),'25,000',dash,dash,dash,'$19.99'],
+    ['50,000 Gold',pid('coins_50K'),'50,000',dash,dash,dash,'$34.99'],
+    ['100,000 Gold',pid('coins_100K'),'100,000',dash,dash,dash,'$69.99']
+  ];
+  const NUMC={2:1,6:1};
+  const packHead=[t('Pack','Gói'),'ID',t('Gold','Vàng'),t('Boosters','Công cụ hỗ trợ'),t('Unlimited lives','Tim vô hạn'),t('Other benefit','Lợi ích khác'),t('Price (USD)','Giá (USD)')];
+  B['pack-list']=`<p class="sec-intro">${t(`All IAP packs, in store order. IDs use the prefix <code>${PID}</code>.`,
+      `Mọi gói IAP, theo thứ tự trong cửa hàng. Mã sản phẩm dùng tiền tố <code>${PID}</code>.`)}</p>`+
+    `<div class="tbl xwide" tabindex="0" role="region" aria-label="${esc(t('Pack list','Danh sách gói'))}"><table><thead><tr>${packHead.map((h,i)=>`<th scope="col"${NUMC[i]?' class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${
+    packs.map(r=>r.length===1?`<tr class="grp"><th scope="rowgroup" colspan="7">${r[0]}</th></tr>`
+      :`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td>${r.slice(2).map((c,i)=>`<td${NUMC[i+2]?' class="num"':(i+2===5?' class="wrap"':'')}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+  /* one row per popup: [name, paid with, unlock, when it shows, repeats, limits, rules]. Store and icon rules live in each popup's detail section. */
+  const popRows=[
+    [t('IAP popups','Popup IAP')],
+    [nm('Starter Pack','Gói Khởi đầu'),`IAP<br>${pid('starter_pack')}`,lvl(12),
+      t(`1st: Level Complete of level 12`,`Lần đầu: Level Complete màn 12`),
+      t(`Every session start while the 72 h run`,`Mỗi lần mở game khi còn 72 giờ`),
+      t(`72 h from the 1st popup, then gone. Priority 1, never blocked.`,`72 giờ từ popup đầu, sau đó mất hẳn. Ưu tiên 1, không bị chặn.`),see('starter-pack','6.3')],
+    [nm('Remove Ads','Gỡ quảng cáo'),`IAP<br>${pid('remove_ads')}`,lvl(15),
+      t(`1st: Level Complete with the 1st interstitial after level 15`,`Lần đầu: Level Complete có quảng cáo xen kẽ đầu tiên sau màn 15`),
+      t(`Every 4 interstitials (2nd–4th), every 8 (5th +)`,`Mỗi 4 quảng cáo xen kẽ (lần 2–4), mỗi 8 (từ lần 5)`),
+      t(`2nd–4th: 20 min cooldown or new session. 5th +: 2 a day. Priority 2. Stops once bought.`,`Lần 2–4: chờ 20 phút hoặc phiên mới. Từ lần 5: 2 lần/ngày. Ưu tiên 2. Dừng khi đã mua.`),see('remove-ads','6.4')],
+    [t('Rewarded-ad and coin popups','Popup quảng cáo có thưởng và xu')],
+    [nm('Revive','Hồi sinh'),t('Coins or rewarded ad','Xu hoặc quảng cáo có thưởng'),t('Always','Luôn có'),
+      t(`The moment the player loses`,`Ngay khi người chơi thua`),
+      t(`Each loss in the same attempt`,`Mỗi lần thua trong cùng lượt chơi`),
+      t(`1 ad revive per attempt`,`1 lần bằng quảng cáo mỗi lượt`),see('additional-mechanics','1.3')],
+    [nm('Refill lives','Nạp tim'),t('Coins (900 → 5 lives) or rewarded ad (1 life)','Xu (900 → 5 tim) hoặc quảng cáo có thưởng (1 tim)'),t('Always','Luôn có'),
+      t(`Starting a level with 0 lives`,`Bắt đầu màn khi còn 0 tim`),
+      t(`Each time the condition is met`,`Mỗi lần thỏa điều kiện`),
+      dash,see('remote-config','5')]
+  ];
+  const popHead=[t('Popup','Popup'),t('Paid with','Trả bằng'),t('Unlock level','Màn mở khóa'),t('When it shows','Khi nào hiện'),t('Repeats','Lặp lại'),t('Limits','Giới hạn'),t('Rules','Quy tắc')];
+  B['popup-list']=`<p class="sec-intro">${t(`Every offer popup. Use it as the checklist when adding or changing one.`,
+      `Mọi popup ưu đãi. Dùng làm danh sách kiểm tra khi thêm hoặc đổi.`)}</p>`+
+    `<div class="tbl pops" tabindex="0" role="region" aria-label="${esc(t('Popup list','Danh sách popup'))}"><table><thead><tr>${popHead.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${
+    popRows.map(r=>r.length===1?`<tr class="grp"><th scope="rowgroup" colspan="7">${r[0]}</th></tr>`
+      :`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+  B['popup-priority']=
+    `<p class="sec-intro">${t(`Priority between the 2 offer popups: Starter Pack and Remove Ads. When both trigger at the same time, only 1 popup is shown.`,
+      `Thứ tự ưu tiên giữa 2 popup ưu đãi: Starter Pack và Remove Ads. Khi cả hai cùng kích hoạt, chỉ hiện 1 popup.`)}</p>`+
+    table(t('Popup priority','Thứ tự ưu tiên popup'),[t('Triggered together on','Cùng kích hoạt ở'),t('Priority','Thứ tự ưu tiên'),t('Shown','Hiện')],[
+      [t('Level complete screen','Màn hình hoàn thành màn'),'Starter Pack > Remove Ads',t('Only 1 popup','Chỉ 1 popup')]
+    ],'compact')+
+    table(t('When a popup is blocked','Khi popup bị chặn'),[t('Popup','Popup'),t('When blocked','Khi bị chặn')],[
+      ['Starter Pack',t('Never blocked','Không bao giờ bị chặn')],
+      ['Remove Ads',t('The interstitial ad counter stays at 0 and waits for the next interstitial ad to show the popup.','Bộ đếm quảng cáo xen kẽ giữ ở 0 và chờ quảng cáo xen kẽ tiếp theo để hiện popup.')]
+    ],'compact');
+
+  B['store']=kv([
+      [t('Opens from','Mở từ'),ul([
+        t(`Home screen and the HUD gold counter.`,`Màn hình chính và ô đếm vàng trên HUD.`),
+        t(`Booster purchase screen, Revive popup, Heart refill screen, when the player doesn’t have enough coins.`,`Màn hình mua công cụ, popup Hồi sinh, màn hình nạp tim, khi người chơi không đủ xu.`),
+        t(`Closing the store returns the player to the screen they came from.`,`Đóng cửa hàng sẽ quay về đúng màn hình trước đó.`)])],
+      [t('Visibility','Hiển thị'),t(`Starter Pack and Remove Ads: see their Store & Icon rules (${see('starter-pack','6.3')}, ${see('remove-ads','6.4')}). Others: always, buy any number of times.`,`Gói Khởi đầu và Gỡ quảng cáo: xem quy tắc Cửa hàng & Biểu tượng (mục ${see('starter-pack','6.3')}, ${see('remove-ads','6.4')}). Các gói khác: luôn có, mua nhiều lần.`)],
+      [t('Purchase OK','Mua thành công'),t(`Reward animation to the HUD, then update counters.`,`Hiệu ứng thưởng bay lên HUD, rồi cập nhật con số.`)],
+      [t('Purchase fails','Mua lỗi'),t(`Show a notice popup. Nothing changes.`,`Hiện popup thông báo. Không thay đổi gì.`)]
+    ]);
+
+  B['starter-pack']=
+    sys(nm('Starter Pack','Gói Khởi đầu'),
+      lead(t(`One-time, low-price pack for first buyers, shown as “60% OFF – Limited Time”.`,`Gói giá rẻ mua một lần cho người mua lần đầu, hiện là “60% OFF – Limited Time”.`))+
+      tiles([['2,500',t('Gold','Vàng')],['2×',t('Each booster','Mỗi công cụ')],[t('2 h','2 giờ'),t('Unlimited lives','Tim vô hạn')],['$1.99',t('Price','Giá'),'hot']])+
+      panel(t('Popup appear logic','Logic hiện popup'),
+        table(t('Starter Pack popup appear logic','Logic hiện popup Gói Khởi đầu'),[t('Popup shows','Lần hiện'),t('Trigger','Điều kiện'),t('Hard cap','Giới hạn')],[
+          [t('1st','Lần 1'),t('Level Complete of level 12','Level Complete màn 12'),t('Once. Starts the 72 h timer.','1 lần. Bắt đầu timer 72 giờ.')],
+          [t('Next','Các lần sau'),t('Every session start while the 72 h run','Mỗi lần mở game khi còn 72 giờ'),t('Once per session start','1 lần mỗi lần mở game')],
+          [t('End','Kết thúc'),t('Bought, or 72 h over','Đã mua, hoặc hết 72 giờ'),t('Gone for good, never shows again','Biến mất vĩnh viễn, không hiện lại')]
+        ],'compact'))+
+      kv([
+        [t('Popup priority','Ưu tiên popup'),t(`Highest (cannot be blocked by other popups).`,`Cao nhất (không bị popup khác chặn).`)],
+        [t('Store & Icon','Cửa hàng & Biểu tượng'),ul([
+          t(`<b>Store:</b> offer appears only after the 1st popup. Hides once bought or expired.`,`<b>Cửa hàng:</b> ưu đãi chỉ xuất hiện sau popup đầu. Ẩn khi đã mua hoặc hết hạn.`),
+          t(`<b>Icon:</b> Home icon with the 72 h countdown, only after the 1st popup. Hides once bought or expired.`,`<b>Biểu tượng:</b> ở màn hình chính kèm đồng hồ 72 giờ, chỉ sau popup đầu. Ẩn khi đã mua hoặc hết hạn.`)])],
+        [t('Restore','Khôi phục'),'Consumable'],
+        [t('Product ID','Mã sản phẩm'),pid('starter_pack')]
+      ]));
+
+  B['remove-ads']=
+    sys(nm('Remove Ads','Gỡ quảng cáo'),
+      lead(t(`Removes interstitial and banner ads forever. Rewarded ads stay.`,`Gỡ vĩnh viễn quảng cáo xen kẽ và banner. Quảng cáo có thưởng vẫn giữ.`))+
+      tiles([[t('No ads','Không QC'),t('Interstitials and banners','Xen kẽ và banner')],['1,500',t('Gold','Vàng')],['1×',t('Each booster','Mỗi công cụ')],['$5.99',t('Price','Giá'),'hot']])+
+      panel(t('Popup appear logic','Logic hiện popup'),
+        table(t('Remove Ads popup appear logic','Logic hiện popup Gỡ quảng cáo'),[t('Popup shows','Lần hiện'),t('Trigger','Điều kiện'),t('Hard cap','Giới hạn')],[
+          [t('1st','Lần 1'),t('Level Complete with the 1st interstitial after level 15','Level Complete có quảng cáo xen kẽ đầu tiên sau màn 15'),t('Once','1 lần')],
+          [t('2nd–4th','Lần 2–4'),t('Every 4 interstitials','Mỗi 4 quảng cáo xen kẽ'),t('20 min cooldown after each popup, or until a new session','Chờ 20 phút sau mỗi lần hiện, hoặc tới phiên chơi mới')],
+          [t('5th +','Từ lần 5'),t('Every 8 interstitials','Mỗi 8 quảng cáo xen kẽ'),t('Max 2 a day, resets after 24 h','Tối đa 2 lần/ngày, tính lại sau 24 giờ')],
+          [t('End','Kết thúc'),t('Bought','Đã mua'),t('Never shows again','Không hiện lại')]
+        ],'compact')+
+        `<p>${t(`The interstitial still plays right after the level, no need to go Home.`,`Quảng cáo xen kẽ vẫn hiện ngay sau khi hoàn thành màn, không cần về màn hình chính.`)}</p>`)+
+      kv([
+        [t('Popup priority','Ưu tiên popup'),t(`2nd. Only Starter Pack can block it. Blocked: waits and shows at the next interstitial. The interstitial counter stays at 0 and does not count up; the cycle restarts only after the popup really shows.`,`Thứ 2. Chỉ bị Starter Pack chặn. Bị chặn: chờ hiện, hiện ở quảng cáo xen kẽ tiếp theo. Bộ đếm giữ ở 0 và không tăng; chu kỳ chỉ đếm lại sau khi popup thực sự hiện.`)],
+        [t('Store & Icon','Cửa hàng & Biểu tượng'),ul([
+          t(`<b>Store:</b> offer there from the start, even before level 15. Bought first: popup never shows. Hides once bought.`,`<b>Cửa hàng:</b> ưu đãi có ngay từ đầu, kể cả trước màn 15. Mua trước: popup không bao giờ hiện. Ẩn khi đã mua.`),
+          t(`<b>Icon:</b> Home icon only after the 1st popup. Hides once bought.`,`<b>Biểu tượng:</b> ở màn hình chính, chỉ sau popup đầu. Ẩn khi đã mua.`)])],
+        [t('Restore','Khôi phục'),'Non-consumable'],
+        [t('Product ID','Mã sản phẩm'),pid('remove_ads')]
+      ]));
+
+  /* ===== 7. Live ops ===== */
+  /* FIXED: keep the logic. Only change the numbers if the new game differs. */
+  B['live-ops']=`<p class="sec-intro">${t(`Rules for every offer popup (7.1, 7.2). Other live ops features: TBD.`,
+    `Quy tắc cho mọi popup ưu đãi (7.1, 7.2). Các tính năng Live Ops khác: TBD.`)}</p>`;
+
+  /* ===== 8. Change note ===== */
+  /* Add one day() block per day, newest first, with one ent per area changed */
+  const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
+  B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('3 Dec 2026','03/12/2026'),
+      ent(t('New document','Tài liệu mới'),ul([
+        t(`Created this GDD from the template.`,`Tạo tài liệu này từ template.`),
+        t(`Core rules (1.1, 1.2), FTUE level 1 and the play-screen sketch written from the reference gameplay video.`,`Viết luật chơi chính (1.1, 1.2), FTUE màn 1 và hình màn chơi theo video gameplay tham khảo.`),
+        t(`Left out: win screen bonus (End Game minigame), Limited Time Reward, Skip Level, Retry with Booster.`,`Không đưa vào: thưởng thêm ở màn hình thắng (End Game minigame), Quà giới hạn thời gian, Bỏ qua màn, Chơi lại kèm công cụ.`),
+        t(`Elements and boosters left empty, to be added later.`,`Phần yếu tố đặc biệt và booster để trống, sẽ bổ sung sau.`)
+      ])));
+
+  /* ----- hero ----- */
+  /* PER GAME: one legend row per part of the play-screen sketch (A to E), matching the part-A … part-E groups in fieldSVG */
+  const legend=[
+    ['A',t('Pixel picture','Bức tranh pixel'),t('Blocks to take apart. Only the outside can be taken.','Các khối cần gỡ. Chỉ lấy được mép ngoài.')],
+    ['B',t('Nest','Tổ kiến'),t('Ants come out of it and carry blocks back into it.','Kiến đi ra từ đây và tha khối về đây.')],
+    ['C',t('Ants','Kiến'),t('Same color as their tile. 1 ant, 1 block.','Cùng màu với ô số. 1 kiến tha 1 khối.')],
+    ['D',t('Slots','Hàng slot'),t('5 slots. The number drops as ants leave; at 0 the slot frees.','5 slot. Số giảm khi kiến đi ra; về 0 thì slot trống lại.')],
+    ['E',t('Tile queues','Hàng ô số'),t('Tap the front tile of a column to send it to a slot.','Chạm ô đầu của một cột để đưa lên slot.')]
+  ];
+  const hero=`<div class="hero" id="top" data-sec="top" data-spy="top">
+    <div>
+      <h1>${GAME}</h1>
+      <p class="kind">${ui.sub}</p>
+      <p class="pitch">${t(`Tap color tiles to send out the ants, and carry the whole pixel picture home, block by block.`,
+                          `Chạm các ô màu để gọi kiến, tha cả bức tranh pixel về tổ từng khối một.`)}</p>
+      <ul class="legend">${legend.map(g=>`<li><button type="button" data-part="${g[0]}" aria-pressed="false"><span class="pinl" data-nosearch>${g[0]}</span><span><b>${g[1]}</b><span class="d">${g[2]}</span></span></button></li>`).join('')}</ul>
+    </div>
+    <figure class="field${paused?' paused':''}" id="field">
+      <div class="field-box">${fieldSVG(t('Sketch of the play screen: a pixel picture on the board, the ant nest under it, a row of 5 slots and 4 tile queues below. A blue tile is tapped, goes to a slot, and 4 blue ants carry 4 blue blocks home.','Hình minh họa màn chơi: bức tranh pixel trên bàn chơi, tổ kiến bên dưới, hàng 5 slot và 4 hàng ô số ở dưới cùng. Một ô xanh được chạm, lên slot, và 4 con kiến xanh tha 4 khối xanh về tổ.'))}</div>
+      <div class="field-foot"><button type="button" class="pause" id="pauseBtn">${paused?ui.play:ui.pause}</button></div>
+      <figcaption>${t(`Sketch based on the reference video. The white tile in slot 1 waits: no white block is on the outside yet. Numbers are examples.`,
+                      `Hình vẽ theo video tham khảo. Ô trắng ở slot 1 đang chờ vì chưa có khối trắng nào ở mép ngoài. Các con số chỉ là ví dụ.`)}</figcaption>
+    </figure>
+  </div>`;
+
+  return hero+SECTIONS.map(s=>`
+    <section class="sec" id="${s.id}" data-sec="${s.id}" data-spy="${s.id}">
+      <h2>${cap(s.c,s.n)}<span>${esc(s[l])}</span>${s.wip?wip:''}</h2>
+      ${B[s.id]||''}
+      ${(s.subs||[]).map(u=>`<div class="sub" id="${u.id}" data-sec="${u.id}" data-spy="${u.id}">
+        <h3><span class="num" data-nosearch>${u.n}</span><span>${esc(u[l])}</span>${u.wip?wip:''}</h3>
+        ${B[u.id]||''}
+      </div>`).join('')}
+      ${B[s.id+':after']||''}
+    </section>`).join('');
+}
+
+function tocHTML(l){
+  return `<ol>${SECTIONS.map(s=>`<li><a href="#${s.id}" data-target="${s.id}">${cap(s.c,s.n)}<span class="tl">${esc(s[l])}</span>${s.wip?`<span class="wipt" title="${UI[l].wip}">WIP</span>`:''}</a>${
+    s.subs?`<ol>${s.subs.map(u=>`<li><a href="#${u.id}" data-target="${u.id}"><span class="num">${u.n}</span><span class="tl">${esc(u[l])}</span>${u.wip?`<span class="wipt" title="${UI[l].wip}">WIP</span>`:''}</a></li>`).join('')}</ol>`:''
+  }</li>`).join('')}</ol>`;
+}
+
+/* ---------- state ---------- */
+const root=document.documentElement,main=$('#main'),rail=$('#rail'),panel=$('#panel'),toc=$('#toc'),results=$('#results'),
+      q=$('#q'),hint=$('#hint'),clr=$('#clr'),menuBtn=$('#menuBtn');
+const KEY='minerFlowGddLang';
+let lang='en';
+try{if(/^vi/i.test(navigator.language||''))lang='vi';}catch(e){}
+try{const s=localStorage.getItem(KEY);if(s==='en'||s==='vi')lang=s;}catch(e){}
+
+let index=[],hits=[],cur=-1,spyEls=[],active='top';
+const narrow=window.matchMedia('(max-width:959px)'),statusEl=$('#status');
+const otherCache={};
+
+/* ---------- search ---------- */
+const COMB=/[\u0300-\u036f]/;
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const lower=s=>s.toLowerCase();
+const BLOCK='li,p,tr,h1,h2,h3,h4,figcaption,.blk';
+
+function collect(rootEl){
+  const map=new Map(),out=[];
+  const w=document.createTreeWalker(rootEl,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    const p=n.parentElement;
+    if(!p||p.closest('svg,[data-nosearch],script,style'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  while(w.nextNode()){
+    const n=w.currentNode,b=n.parentElement.closest(BLOCK);
+    if(!b)continue;
+    let e=map.get(b);
+    if(!e){e={el:b,nodes:[]};map.set(b,e);out.push(e);}
+    e.nodes.push(n);
+  }
+  out.forEach(e=>{
+    e.text=e.nodes.map(n=>n.nodeValue.replace(/\s+/g,' ').trim()).join(' ');
+    e.fold=fold(e.text);e.lower=lower(e.text);
+    const s=e.el.closest('[data-sec]');e.sec=s?s.dataset.sec:'top';
+  });
+  return out;
+}
+const LETTER=/\p{L}/u;
+function term(w){
+  const lo=lower(w),fo=fold(w),strict=fo!==lo;         // typed with accents → match accents exactly
+  const s=strict?lo:fo;
+  return {s,strict,whole:s.length===1};                // a single letter (e.g. “ô”) only matches as a whole word
+}
+function parseTerms(raw){
+  return raw.normalize('NFC').trim().split(/\s+/).filter(Boolean).map(term).filter(tm=>tm.s.length>=2||tm.strict);
+}
+/* a multi-word query is tried as an exact phrase first, then as “all of these words” */
+function resolveTerms(list,raw){
+  const terms=parseTerms(raw);
+  if(terms.length>1){
+    const phrase=[term(raw.normalize('NFC').trim().replace(/\s+/g,' '))];
+    const m=matchIn(list,phrase);
+    if(m.length)return {terms:phrase,matched:m};
+  }
+  return {terms,matched:terms.length?matchIn(list,terms):[]};
+}
+function mapStr(str,fn){
+  let f='';const map=[];
+  for(let i=0;i<str.length;i++){const c=fn(str[i]);for(let k=0;k<c.length;k++){f+=c[k];map.push(i);}}
+  return {f,map};
+}
+function findRanges(str,terms){
+  const res=[];let fm=null,lm=null;
+  terms.forEach(tm=>{
+    const m=tm.strict?(lm||(lm=mapStr(str,lower))):(fm||(fm=mapStr(str,fold)));
+    let i=0;
+    while((i=m.f.indexOf(tm.s,i))!==-1){
+      const a=m.map[i];let b=m.map[i+tm.s.length-1]+1;
+      while(b<str.length&&COMB.test(str[b]))b++;
+      if(!tm.whole||(!(a>0&&LETTER.test(str[a-1]))&&!(b<str.length&&LETTER.test(str[b]))))res.push([a,b]);
+      i+=tm.s.length;
+    }
+  });
+  res.sort((x,y)=>x[0]-y[0]);
+  const merged=[];
+  res.forEach(r=>{const last=merged[merged.length-1];if(last&&r[0]<=last[1])last[1]=Math.max(last[1],r[1]);else merged.push(r.slice());});
+  return merged;
+}
+function markNode(node,terms){
+  const rs=findRanges(node.nodeValue,terms);
+  for(let i=rs.length-1;i>=0;i--){
+    const r=document.createRange();r.setStart(node,rs[i][0]);r.setEnd(node,rs[i][1]);
+    const m=document.createElement('mark');m.className='hit';
+    try{r.surroundContents(m);}catch(e){}
+  }
+}
+function clearMarks(){
+  $$('mark.hit',main).forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});
+}
+function markedHTML(str,terms){
+  const rs=findRanges(str,terms);let h='',pos=0;
+  rs.forEach(r=>{h+=esc(str.slice(pos,r[0]))+'<mark>'+esc(str.slice(r[0],r[1]))+'</mark>';pos=r[1];});
+  return h+esc(str.slice(pos));
+}
+function snippet(e,terms){
+  const txt=e.text,rs=findRanges(txt,terms),first=rs.length?rs[0][0]:0;
+  let a=Math.max(0,first-34),b=Math.min(txt.length,first+92);
+  if(a>0){const sp=txt.indexOf(' ',a);if(sp!==-1&&sp<first)a=sp+1;}
+  if(b<txt.length){const sp=txt.lastIndexOf(' ',b);if(sp>first+12)b=sp;}
+  return (a>0?'…':'')+markedHTML(txt.slice(a,b),terms)+(b<txt.length?'…':'');
+}
+function crumb(id){
+  const s=SEC[id];return s?s.n+' '+s[lang]:UI[lang].overview;
+}
+function matchIn(list,terms){return list.filter(e=>terms.every(tm=>(tm.strict?e.lower:e.fold).includes(tm.s)&&findRanges(e.text,[tm]).length));}
+
+function runSearch(fromInput){
+  const ui=UI[lang];
+  clearMarks();
+  index=collect(main);
+  const raw=q.value,found=resolveTerms(index,raw),terms=found.terms;
+  hits=[];cur=-1;
+  clr.hidden=!raw;
+  if(!terms.length){
+    rail.dataset.view='toc';results.innerHTML='';statusEl.textContent='';
+    hint.textContent='/';hint.classList.add('key');hint.hidden=!!raw;
+    if(fromInput)setOpen(false);
+    return;
+  }
+  const matched=found.matched;
+  matched.forEach(e=>e.nodes.forEach(n=>markNode(n,terms)));
+  hits=matched.map(e=>e.el);
+  rail.dataset.view='results';
+  statusEl.textContent=matched.length?ui.matches(matched.length):ui.none(raw.trim());
+  hint.classList.remove('key');hint.hidden=false;hint.textContent=String(hits.length);
+  if(matched.length){
+    results.innerHTML=`<div class="res-head"><span>${ui.matches(matched.length)}</span><button type="button" class="linkbtn" data-clear>${ui.clear}</button></div>`+
+      matched.map((e,i)=>`<a class="res" href="#${e.sec}" data-hit="${i}"><span class="crumb">${esc(crumb(e.sec))}</span><span class="snip">${snippet(e,terms)}</span></a>`).join('')+
+      `<p class="res-tip">${ui.tip}</p>`;
+  }else{
+    const o=lang==='en'?'vi':'en';
+    if(!otherCache[o]){const d=document.createElement('div');d.innerHTML=view(o);otherCache[o]=collect(d);}
+    const n=resolveTerms(otherCache[o],raw).matched.length;
+    results.innerHTML=`<div class="res-empty"><p>${esc(ui.none(raw.trim()))}</p>`+
+      (n?`<p class="muted">${ui.other(n)}</p><button type="button" class="linkbtn" data-set-lang="${o}">${ui.switchTo}</button>`
+        :`<p class="muted">${ui.tryShort}</p>`)+`</div>`;
+  }
+  if(fromInput)setOpen(true);
+}
+function goHit(i){
+  if(!hits.length)return;
+  cur=(i+hits.length)%hits.length;
+  const el=hits[cur];
+  el.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  hint.textContent=(cur+1)+'/'+hits.length;
+  $$('.res',results).forEach(a=>{
+    const on=+a.dataset.hit===cur;
+    if(on){a.setAttribute('aria-current','true');keepVisible(a);}else a.removeAttribute('aria-current');
+  });
+}
+function clearSearch(focus){q.value='';runSearch(true);if(focus)q.focus();}
+
+/* ---------- contents panel ---------- */
+function setOpen(on){rail.dataset.open=on?'1':'';menuBtn.setAttribute('aria-expanded',on?'true':'false');}
+function keepVisible(el){
+  if(!el||getComputedStyle(panel).position==='absolute'&&rail.dataset.open!=='1')return;
+  const p=panel.getBoundingClientRect(),r=el.getBoundingClientRect();
+  if(r.top<p.top+8)panel.scrollTop-=(p.top+8-r.top);
+  else if(r.bottom>p.bottom-8)panel.scrollTop+=(r.bottom-p.bottom+8);
+}
+function spy(){
+  if(!spyEls.length)return;
+  const line=(parseFloat(getComputedStyle(root).getPropertyValue('--bar-h'))||0)+110;
+  let id=spyEls[0].dataset.spy;
+  for(const el of spyEls){if(el.getBoundingClientRect().top<=line)id=el.dataset.spy;else break;}
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4&&window.scrollY>0)id=spyEls[spyEls.length-1].dataset.spy;
+  if(id===active&&$('.toc a.on'))return;
+  active=id;
+  $$('.toc a').forEach(a=>{
+    const on=a.dataset.target===id;
+    a.classList.toggle('on',on);
+    if(on){a.setAttribute('aria-current','location');keepVisible(a);}else a.removeAttribute('aria-current');
+  });
+}
+let ticking=false;
+function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;spy();});}
+
+function jump(id){
+  if(id==='top'){window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});}
+  else{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});}
+  try{history.replaceState(null,'',id==='top'?location.pathname+location.search:'#'+id);}catch(e){}
+}
+
+/* ---------- element demo engine (Web Animations, one loop per demo) ---------- */
+let demoStates=[],demoIO=null;
+function kfs(frames,prop,D){
+  const f=frames.slice().sort((a,b)=>a[0]-b[0]);
+  if(f[0][0]>0)f.unshift([0,f[0][1]]);
+  if(f[f.length-1][0]<D)f.push([D,f[f.length-1][1]]);
+  return f.map(([t,v,e])=>({offset:Math.min(1,Math.max(0,t/D)),[prop]:v,easing:e||'ease-in-out'}));
+}
+function applyDemo(st){const run=st.vis&&!st.user;st.anims.forEach(a=>{try{if(run)a.play();else a.pause();}catch(e){}});}
+function startDemos(){
+  demoStates.forEach(st=>st.anims.forEach(a=>{try{a.cancel();}catch(e){}}));demoStates=[];
+  if(demoIO){demoIO.disconnect();demoIO=null;}
+  if(!Element.prototype.animate)return;
+  $$('.demo',main).forEach(fig=>{
+    const def=DEMOS[fig.dataset.demo];if(!def)return;
+    const D=def.D,anims=[];
+    [['.scene','opacity',[[0,0],[.35,1],[D-.45,1],[D,0]]]].concat(def.tracks()).forEach(([sel,prop,frames])=>{
+      fig.querySelectorAll(sel).forEach(el=>{try{anims.push(el.animate(kfs(frames,prop,D),{duration:D*1000,iterations:Infinity}));}catch(e){}});
+    });
+    const st={fig,anims,user:false,vis:true};fig._demo=st;demoStates.push(st);
+  });
+  if('IntersectionObserver' in window){
+    demoIO=new IntersectionObserver(es=>es.forEach(e=>{const st=e.target._demo;if(!st)return;st.vis=e.isIntersecting;applyDemo(st);}),{rootMargin:'120px 0px'});
+    demoStates.forEach(st=>demoIO.observe(st.fig));
+  }
+}
+
+/* ---------- render + language ---------- */
+function render(){
+  const ui=UI[lang];
+  root.lang=lang;root.dataset.lang=lang;document.title=ui.title;
+  main.innerHTML=view(lang);
+  toc.innerHTML=tocHTML(lang);
+  $('#brandSub').textContent=ui.sub;
+  q.placeholder=narrow.matches?ui.searchShort:ui.search;q.setAttribute('aria-label',ui.search);
+  clr.setAttribute('aria-label',ui.clear);
+  menuBtn.setAttribute('aria-label',ui.contents);toc.setAttribute('aria-label',ui.contents);
+  $('#langSwitch').setAttribute('aria-label',ui.language);
+  $$('#langSwitch [data-set-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.setLang===lang?'true':'false'));
+  spyEls=$$('[data-spy]',main);
+  runSearch(false);
+  spy();
+  startDemos();
+  startHero();
+  gaugeUI();
+  if(G.swing&&!G.raf)G.raf=requestAnimationFrame(gaugeTick);
+}
+function setLang(l){
+  if(l===lang||(l!=='en'&&l!=='vi'))return;
+  const anchor=document.getElementById(active),before=anchor?anchor.getBoundingClientRect().top:null,atTop=window.scrollY<8;
+  lang=l;
+  try{localStorage.setItem(KEY,l);}catch(e){}
+  render();
+  if(!atTop&&before!==null){
+    const el=document.getElementById(active);
+    if(el)window.scrollBy(0,el.getBoundingClientRect().top-before);
+  }
+  spy();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const tg=e.target;
+  const lb=tg.closest('[data-set-lang]');
+  if(lb){setLang(lb.dataset.setLang);return;}
+  if(tg.closest('[data-clear]')||tg.closest('#clr')){clearSearch(true);return;}
+  if(tg.closest('#menuBtn')){
+    const open=rail.dataset.open==='1';
+    if(!open)rail.dataset.view='toc';
+    setOpen(!open);
+    if(!open)keepVisible($('.toc a.on'));
+    return;
+  }
+  const a=tg.closest('a[href^="#"]');
+  if(a){
+    e.preventDefault();
+    if(a.dataset.hit!=null)goHit(+a.dataset.hit);
+    else jump(decodeURIComponent(a.getAttribute('href').slice(1)));
+    setOpen(false);
+    return;
+  }
+  const db=tg.closest('.demo-btn');
+  if(db){const st=db.closest('.demo')._demo;const on=db.getAttribute('aria-pressed')!=='true';db.setAttribute('aria-pressed',on?'true':'false');db.setAttribute('aria-label',on?UI[lang].playDemo:UI[lang].pauseDemo);if(st){st.user=on;applyDemo(st);}return;}
+  if(tg.closest('#gBonus')){
+    if(G.swing){G.swing=false;G.res='bonus';}
+    else{G.res=null;startSwing();}
+    gaugeUI();return;
+  }
+  if(tg.closest('#gNext')){G.res='next';startSwing();gaugeUI();return;}
+  const pb=tg.closest('#pauseBtn');
+  if(pb){paused=!paused;$('#field').classList.toggle('paused',paused);pb.textContent=paused?UI[lang].play:UI[lang].pause;heroAnims.forEach(a=>{try{if(paused)a.pause();else a.play();}catch(e){}});return;}
+  const lg=tg.closest('.legend button');
+  if(lg){
+    const was=lg.getAttribute('aria-pressed')==='true';
+    $$('.legend button').forEach(b=>b.setAttribute('aria-pressed','false'));
+    if(!was){lg.setAttribute('aria-pressed','true');$('#field').dataset.hl=lg.dataset.part;}
+    else delete $('#field').dataset.hl;
+    return;
+  }
+  if(!tg.closest('.rail'))setOpen(false);
+});
+function hoverPart(e,on){
+  const b=e.target.closest&&e.target.closest('.legend button');if(!b)return;
+  const f=$('#field');if(!f)return;
+  if(on)f.dataset.hl=b.dataset.part;
+  else{const p=$('.legend button[aria-pressed="true"]');if(p)f.dataset.hl=p.dataset.part;else delete f.dataset.hl;}
+}
+main.addEventListener('mouseover',e=>hoverPart(e,true));
+main.addEventListener('mouseout',e=>hoverPart(e,false));
+main.addEventListener('focusin',e=>hoverPart(e,true));
+main.addEventListener('focusout',e=>hoverPart(e,false));
+
+q.addEventListener('input',()=>runSearch(true));
+q.addEventListener('focus',()=>{if(parseTerms(q.value).length){rail.dataset.view='results';setOpen(true);}});
+q.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();if(hits.length){goHit(cur+(e.shiftKey?-1:1));setOpen(false);}}
+  else if(e.key==='Escape'){e.preventDefault();if(q.value)clearSearch(true);else{setOpen(false);q.blur();}}
+});
+document.addEventListener('keydown',e=>{
+  const el=document.activeElement,typing=el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.isContentEditable);
+  if((e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();q.focus();q.select();}
+  else if(e.key==='Escape'&&!typing)setOpen(false);
+});
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',onScroll);
+const onNarrow=()=>{q.placeholder=narrow.matches?UI[lang].searchShort:UI[lang].search;if(!narrow.matches)setOpen(false);};
+if(narrow.addEventListener)narrow.addEventListener('change',onNarrow);else if(narrow.addListener)narrow.addListener(onNarrow);
+
+render();
+try{
+  const h=decodeURIComponent((location.hash||'').slice(1));
+  if(h&&document.getElementById(h))requestAnimationFrame(()=>{document.getElementById(h).scrollIntoView({block:'start'});spy();});
+}catch(e){}
+})();
+</script>
+</body>
+</html>
