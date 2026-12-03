@@ -814,8 +814,9 @@ const MINE_T=[2.0,2.6,3.2,3.8];  /* the moment each miner jumps out of the cart 
 const GO=.85,PICK=.15,BACK=.85;
 const MINE_TGT=[5,6,7,8].map(c=>[WX0+c*WS+WS/2,WY0+6*WS+WS/2]);  /* bottom row of the brown frame */
 const SLOT2=[112,252];
-const CAR3X=164,CAR_Y=172;
-const DROP=[0,1,2,3].map(i=>[CAR3X+8+i*11+5,CAR_Y]);
+const CAR3X=164,CAR1X=40,CAR_Y=172;
+/* cars fill from the one nearest the locomotive (right). In the sketch the 2 nearest are full, so the far car fills */
+const DROP=[0,1,2,3].map(i=>[CAR1X+8+i*11+5,CAR_Y]);
 const TRAIN_OUT=6.2,TRAIN_IN=7.5;
 function mcart(x,y,fill,n){
   return `<rect ${fl(fill)} x="${x}" y="${y+4}" width="${BW}" height="${BH-8}" rx="6"/><rect class="lip" x="${x}" y="${y+4}" width="${BW}" height="${BH-8}" rx="6"/>`+
@@ -843,8 +844,8 @@ function trainSVG(cls,load){
   const car=(x,bricks)=>`<rect fill="#6B7280" x="${x}" y="${CAR_Y+4}" width="56" height="20" rx="4"/><rect fill="#3F4450" x="${x+3}" y="${CAR_Y+4}" width="50" height="5" rx="2"/>`+
     `<circle fill="#2B2F3A" cx="${x+12}" cy="${CAR_Y+25}" r="4.5"/><circle fill="#2B2F3A" cx="${x+44}" cy="${CAR_Y+25}" r="4.5"/>`+bricks;
   const full=(x,cs)=>cs.map((c,i)=>brick(x+8+i*11,CAR_Y-2,c)).join('');
-  const c1=load?full(40,['f1','f8',BROWN,'f2']):'',c2=load?full(102,['f2',BROWN,'f1','f8']):'';
-  const c3=load?DROP.map((d,i)=>brick(CAR3X+8+i*11,CAR_Y-2,BROWN,'cb'+i)).join(''):'';
+  const c3=load?full(CAR3X,['f1','f8',BROWN,'f2']):'',c2=load?full(102,['f2',BROWN,'f1','f8']):'';
+  const c1=load?DROP.map((d,i)=>brick(CAR1X+8+i*11,CAR_Y-2,BROWN,'cb'+i)).join(''):'';
   return `<g class="${cls}">${car(40,c1)}${car(102,c2)}${car(CAR3X,c3)}`+
     `<rect class="f1" x="226" y="${CAR_Y-6}" width="62" height="30" rx="6"/><rect class="f1" x="262" y="${CAR_Y-18}" width="26" height="16" rx="4"/>`+
     `<rect fill="#2B2F3A" x="238" y="${CAR_Y-14}" width="9" height="10" rx="2"/><rect fill="#FDE68A" x="266" y="${CAR_Y-14}" width="18" height="9" rx="2"/>`+
@@ -903,8 +904,8 @@ function heroTracks(){
     const [tx,ty]=MINE_TGT[i],[cx,cy]=DROP[i];
     const w=[tx-SLOT2[0],ty+12-SLOT2[1]],c=[cx-SLOT2[0],cy-2-SLOT2[1]];
     const a=t+GO,b=a+PICK,d=b+BACK;
-    tr.push([`.mn${i}`,'opacity',[[0,0],[t,0],[t+.1,1],[d+.1,1],[d+.3,0]]]);
-    tr.push([`.mn${i}`,'transform',[[t,T(0,-8)],[a,T(w[0],w[1])],[b,T(w[0],w[1])],[d,T(c[0],c[1])]]]);
+    tr.push([`.mn${i}`,'opacity',[[0,0],[t,0],[t+.1,1],[d+1.3,1],[d+1.45,0]]]);
+    tr.push([`.mn${i}`,'transform',[[t,T(0,-8)],[a,T(w[0],w[1])],[b,T(w[0],w[1])],[d,T(c[0],c[1])],[d+1.4,T(360-SLOT2[0],c[1]+40),'linear']]]);  /* after loading, the miner walks off to the right */
     tr.push([`.carry${i}`,'opacity',[[0,0],[a,0],[a+.08,1],[d,1],[d+.08,0]]]);
     tr.push([`.hx${i}`,'opacity',[[0,1],[a,1],[a+.08,0]]]);
     tr.push([`.cb${i}`,'opacity',[[0,0],[d,0],[d+.08,1]]]);
@@ -1038,31 +1039,30 @@ function view(l){
     ent(t('Win and lose','Thắng và thua'),params([
       [t('Win','Thắng'),t(`Every brick is off the wall. The wall is empty.`,`Mọi viên gạch đã được lấy khỏi tường. Tường trống.`)],
       [t('Lose','Thua'),t(`All slots are full, and no reachable brick on the wall matches the color of any cart in the slots.`,
-        `Mọi slot đều đầy, và trên tường không còn viên gạch nào lấy được trùng màu với các xe trên slot.`)],
-      [t('Session','Thời lượng'),t('TBD (reference video: one level takes about 55 s at 2x speed).','TBD (video tham khảo: một màn mất khoảng 55 giây ở tốc độ 2x).')]
+        `Mọi slot đều đầy, và trên tường không còn viên gạch nào lấy được trùng màu với các xe trên slot.`)]
     ]));
 
   B['main-game-mechanics']=
     ent(nm('Brick wall','Tường gạch'),ul([
       t(`A picture built from small colored bricks, at the top of the screen. Each brick has one color.`,
         `Một bức tranh xây bằng các viên gạch nhỏ nhiều màu, ở phía trên màn hình. Mỗi viên có một màu.`),
-      t(`The reference level has a brown brick frame around a light blue wall with pixel butterflies. Picture and size per level: TBD.`,
-        `Màn tham khảo có khung gạch nâu bao quanh tường xanh nhạt vẽ các con bướm pixel. Hình và kích thước mỗi màn: TBD.`),
+      t(`Picture and size are not fixed. The level config sets the wall layout of each level.`,
+        `Hình và kích thước không cố định. Config của màn quyết định bố cục tường của từng màn.`),
       t(`Only a brick on the outside of the wall can be taken. A brick inside waits until the bricks around it are gone.`,
         `Chỉ lấy được gạch ở mép ngoài của tường. Gạch bên trong phải chờ các viên bao quanh được lấy hết.`),
-      t(`Example from the reference video: the inner color waits until the outline around it is cleared.`,
-        `Ví dụ trong video tham khảo: màu bên trong chỉ được lấy sau khi viền bao quanh đã hết.`)
+      t(`Example: an inner color waits until the outline around it is cleared.`,
+        `Ví dụ: màu bên trong chỉ được lấy sau khi viền bao quanh đã hết.`)
     ]))+
     ent(nm('Mine cart queues','Hàng xe mỏ'),ul([
-      t(`Columns of mine carts under the slots (4 in the video, 5 in the screenshot; per level: TBD). Each cart has a color and a number.`,
-        `Các cột xe mỏ nằm dưới hàng slot (video có 4 cột, ảnh có 5 cột; theo màn: TBD). Mỗi xe có một màu và một con số.`),
-      t(`The number is how many miners ride in the cart, so how many bricks of that color it takes. Numbers in the references: 2 to 50. Per level: TBD.`,
-        `Con số là số thợ mỏ trong xe, cũng là số gạch cùng màu xe đó lấy được. Số trong tài liệu tham khảo: từ 2 tới 50. Theo màn: TBD.`),
+      t(`Columns of mine carts under the slots: 1 to 5 columns, set in the level config. Each cart has a color and a number.`,
+        `Các cột xe mỏ nằm dưới hàng slot: từ 1 tới 5 cột, đặt trong config của màn. Mỗi xe có một màu và một con số.`),
+      t(`The number is how many miners ride in the cart, so how many bricks of that color it takes: 5 to 40 per cart.`,
+        `Con số là số thợ mỏ trong xe, cũng là số gạch cùng màu xe đó lấy được: từ 5 tới 40 thợ mỏ mỗi xe.`),
       t(`Only the front cart of each column can be tapped. It looks raised. The carts behind it look flat.`,
         `Chỉ chạm được xe đầu của mỗi cột. Xe đầu trông nổi lên. Các xe phía sau trông phẳng.`),
       t(`Tap the front cart: it rolls to the leftmost empty slot. The column moves up by one.`,
         `Chạm xe đầu: xe chạy lên slot trống ngoài cùng bên trái. Cả cột dồn lên một xe.`),
-      t(`All slots full: what a tap does is TBD (not in the references).`,`Hết slot trống: chạm vào thì thế nào: TBD (tài liệu tham khảo chưa có).`)
+      t(`All slots full: the player cannot send any more carts up.`,`Hết slot trống: người chơi không đưa thêm xe lên được.`)
     ]))+
     ent(nm('Slots','Hàng slot'),ul([
       t(`A row of slots between the train track and the cart queues. The level config sets how many slots a level has (5 in the video, 7 in the screenshot).`,
@@ -1081,20 +1081,21 @@ function view(l){
       t(`It carries the brick to the train and drops it into a car. 1 miner moves 1 brick.`,
         `Thợ mỏ mang gạch tới xe lửa và bỏ vào một toa. 1 thợ mỏ chuyển 1 viên gạch.`),
       t(`Miners walk around the wall to reach its far sides.`,`Thợ mỏ đi vòng quanh tường để tới các phía xa.`),
-      t(`Which brick a miner picks first, walking speed, and what a miner does after loading: TBD.`,
-        `Thợ mỏ chọn viên nào trước, tốc độ đi, và thợ mỏ làm gì sau khi chất gạch: TBD.`)
+      t(`Miners clear bricks from the lowest row up.`,`Thợ mỏ lấy gạch từ hàng thấp nhất lên.`),
+      t(`After loading its brick, the miner walks off the screen to the right. Walking speed: TBD.`,
+        `Chất gạch xong, thợ mỏ đi ra khỏi màn hình về phía bên phải. Tốc độ đi: TBD.`)
     ]))+
     ent(nm('Brick train','Xe lửa chở gạch'),ul([
       t(`A locomotive with 3 cars, on a track between the wall and the slots.`,`Một đầu máy kéo 3 toa, chạy trên đường ray giữa tường và hàng slot.`),
       t(`Any color can go in any car. In the screenshot one car holds bricks of many colors.`,`Gạch màu nào cũng bỏ được vào toa nào. Trong ảnh có một toa chứa gạch nhiều màu.`),
-      t(`Bricks per car: about 20 (exact value in config). Which car fills first: TBD.`,`Số gạch mỗi toa: khoảng 20 viên (số chính xác theo config). Toa nào được chất trước: TBD.`),
+      t(`Bricks per car: about 20 (exact value in config). Miners fill the first car (nearest the locomotive) first, then the next.`,`Số gạch mỗi toa: khoảng 20 viên (số chính xác theo config). Thợ mỏ chất toa đầu (gần đầu tàu nhất) trước, rồi tới toa sau.`),
       t(`All 3 cars full: the train leaves and a new empty train arrives.`,`Cả 3 toa đầy: xe lửa rời đi và một xe lửa trống tới.`),
       t(`A new train always comes, so miners never run out of room for bricks. While the next train rolls in, miners with a brick wait at the track and load it once the train stops.`,`Xe lửa mới luôn được đưa vào, nên thợ mỏ không bao giờ hết chỗ để gạch. Trong lúc xe mới đang chạy tới, thợ mỏ đang cầm gạch đứng chờ ở đường ray và chất gạch khi xe dừng lại.`)
     ]))+
     ent(nm('HUD','HUD'),ul([
       t(`Top: star counter, level number, game speed button.`,`Phía trên: số sao, số màn, nút tốc độ chơi.`),
-      t(`Speed button: the screenshot shows “x1 »”. The video shows 2x in green with a timer under it (19m:36s counting down). How the player gets 2x, and what stars are for: TBD.`,
-        `Nút tốc độ: ảnh hiện “x1 »”. Video hiện 2x màu xanh lá kèm đồng hồ bên dưới (19m:36s đếm ngược). Cách người chơi có 2x, và sao dùng để làm gì: TBD.`)
+      t(`Speed button: turns Speed up on and off, and shows the time left today. See “Speed up” in 1.3. What stars are for: TBD.`,
+        `Nút tốc độ: bật hoặc tắt Speed up, và hiện thời gian còn lại trong ngày. Xem “Speed up” ở mục 1.3. Sao dùng để làm gì: TBD.`)
     ]));
 
   /* FIXED: 1.3 is shared logic across projects. Keep it as it is and only change the numbers. */
@@ -1106,7 +1107,7 @@ function view(l){
   const kv=pairs=>`<dl class="kv">${pairs.map(([k,v])=>`<div class="blk"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const lead=x=>`<p class="lead">${x}</p>`;
 
-  /* 1.3 order: hearts, element unlock progress, RV slot, level loop back, revive. Miner Flow has no win screen bonus. */
+  /* 1.3 order: hearts, element unlock progress, RV slot, level loop back, speed up, revive. Miner Flow has no win screen bonus. */
   B['additional-mechanics']=
     sys(nm('Heart system (lives)','Hệ thống tim'),
       lead(t(`Limits how often the player can lose and replay. Lives refill over time.`,
@@ -1174,7 +1175,7 @@ function view(l){
              `Xem quảng cáo có thưởng để có thêm 1 ô trong màn.`))+
       tiles([
         [t('Per level','Theo màn'),t('Default slots, set in the level config','Số slot mặc định, đặt trong config của màn')],
-        ['TBD',t('Maximum slots with RV Slots','Số slot tối đa khi dùng ô quảng cáo')]
+        ['6',t('Maximum slots with RV Slots','Số slot tối đa khi dùng ô quảng cáo')]
       ]))+
 
     sys(nm('Level loop back','Lặp lại màn chơi'),
@@ -1195,6 +1196,20 @@ function view(l){
         t(`An update that adds levels: players inside the new range play the real level.`,`Bản cập nhật thêm màn: người chơi trong khoảng màn mới chơi đúng màn đó.`),
         t(`Analytics logs both shown and content level.`,`Analytics ghi cả màn hiển thị và màn nội dung.`)
       ])+`<p class="note">${t(`Remote config: <code>level_loop_last_level</code>, <code>level_loop_start_level</code>.`,`Cấu hình từ xa: <code>level_loop_last_level</code>, <code>level_loop_start_level</code>.`)}</p>`))+
+
+    sys(nm('Speed up','Speed up'),
+      lead(t(`Makes the level play faster. Each day the player has 20 minutes of Speed up.`,
+             `Cho màn chơi chạy nhanh hơn. Mỗi ngày người chơi có 20 phút Speed up.`))+
+      tiles([
+        [t('20 min','20 phút'),t('Speed up time per day','Thời gian Speed up mỗi ngày')],
+        ['2x',t('Game speed while on','Tốc độ chơi khi bật')]
+      ])+
+      panel(t('Rules','Quy tắc'),ul([
+        t(`The player turns it on with the speed button in the HUD.`,`Người chơi bật bằng nút tốc độ trên HUD.`),
+        t(`While it is on, the 20 minutes count down at normal speed (real time), not at 2x.`,`Khi đang bật, 20 phút đếm ngược theo tốc độ bình thường (giờ thực), không theo 2x.`),
+        t(`Timer at 0: the player cannot turn it on again until the day resets.`,`Hết giờ: người chơi không bật lại được cho tới khi sang ngày mới.`),
+        t(`Whether the timer pauses when the player turns it off, and the reset time (device time or server time): TBD.`,`Đồng hồ có dừng khi người chơi tắt không, và giờ reset (theo giờ máy hay giờ server): TBD.`)
+      ]))+`<p class="note">${t(`Remote config: <code>speed_up_daily_minutes</code>, <code>speed_up_multiplier</code>.`,`Cấu hình từ xa: <code>speed_up_daily_minutes</code>, <code>speed_up_multiplier</code>.`)}</p>`)+
 
     sys(nm('Revive','Hồi sinh'),
       lead(t(`When the player loses, one more chance to continue the same attempt. Shows before the lose screen.`,
@@ -1234,7 +1249,7 @@ function view(l){
     `<button type="button" class="demo-btn" aria-pressed="false" aria-label="${esc(ui.pauseDemo)}"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg></button></div>`+
     `<figcaption>${cp}</figcaption></figure>`:'';};
   /* PER GAME: one ent per element: ent(N.key, ul([...rules]), unlock(level), demo('key')) */
-  /* Unlock levels: no config yet, so TBD. The reference game unlocks Hidden Box at level 8 and Linked Boxes at level 14. */
+  /* Unlock levels: no config yet, so TBD. */
   B['elements-mechanics']=
     ent(N.hidden,ul([
       t(`A mine cart in a column with a gray cover and a “?” mark. Its color and number are hidden.`,
@@ -1246,9 +1261,7 @@ function view(l){
       t(`Once shown, it works like a normal cart. It does not hide again.`,
         `Đã hiện rồi thì xe chạy như xe thường. Xe không ẩn lại.`),
       t(`The challenge: the player cannot plan around a color they cannot see.`,
-        `Cái khó: người chơi không lên kế hoạch được cho màu mình chưa thấy.`),
-      t(`Reference: unlock popup “This box hides color until it has a valid path to move.”`,
-        `Tham khảo: popup mở khóa “This box hides color until it has a valid path to move.”`)
+        `Cái khó: người chơi không lên kế hoạch được cho màu mình chưa thấy.`)
     ]),unlock('TBD'),demo('hidden',t('The cart in front leaves, the hidden cart moves up and shows its color.','Xe đầu rời đi, xe mỏ ẩn dồn lên và hiện màu.')))+
     ent(N.linked,ul([
       t(`Two mine carts in two different columns, joined by a chain. Each keeps its own color and number.`,
@@ -1257,13 +1270,12 @@ function view(l){
         `Chưa xe nào chạm được cho tới khi cả hai cùng là xe đầu của cột mình.`),
       t(`Both at the front: tap either one. The chain breaks and both carts roll to slots at the same time, one slot each.`,
         `Cả hai đã ở đầu cột: chạm vào một trong hai xe. Xích đứt và cả hai xe cùng chạy lên slot, mỗi xe một slot.`),
-      t(`Fewer than 2 empty slots: what the tap does is TBD.`,
-        `Còn ít hơn 2 slot trống: chạm vào thì thế nào: TBD.`),
+      t(`Only 1 empty slot left: the linked carts cannot go up. They need 2 empty slots.`,
+        `Chỉ còn 1 slot trống: cặp xe nối nhau không lên slot được. Cần có 2 slot trống.`),
       t(`In the slots they work like normal carts: each sends out its own miners and leaves at 0.`,
         `Lên slot rồi thì chạy như xe thường: mỗi xe cho thợ mỏ của mình đi ra và rời đi khi về 0.`),
       t(`Level design: the two carts are never in the same column, or they could never both be at the front.`,
-        `Thiết kế màn: hai xe không bao giờ nằm cùng một cột, nếu không chúng sẽ không bao giờ cùng ở đầu cột.`),
-      t(`Reference: unlock popup “More boxes, more fun.”`,`Tham khảo: popup mở khóa “More boxes, more fun.”`)
+        `Thiết kế màn: hai xe không bao giờ nằm cùng một cột, nếu không chúng sẽ không bao giờ cùng ở đầu cột.`)
     ]),unlock('TBD'),demo('linked',t('Both linked carts reach the front, the chain breaks and both roll up.','Hai xe nối nhau cùng lên đầu cột, xích đứt và cả hai chạy lên slot.')));
 
   /* PER GAME: one ent per booster: ent(N.key, ul([...]), unlockB(level), demo('key')) */
@@ -1271,19 +1283,22 @@ function view(l){
     ent(N.bo1,ul([
       t(`The player picks any mine cart in the queues, not only a front one.`,`Người chơi chọn bất kỳ xe mỏ nào trong các hàng, không chỉ xe đầu.`),
       t(`The cart rolls straight to the leftmost empty slot and works like a normal cart. Its column closes the gap.`,`Xe chạy thẳng lên slot trống ngoài cùng bên trái và hoạt động như xe bình thường. Cột của nó dồn lại chỗ trống.`),
-      t(`Needs an empty slot. All slots full: TBD.`,`Cần có slot trống. Khi hết slot: TBD.`),
+      t(`Can be used only while there is an empty slot.`,`Chỉ dùng được khi còn slot trống.`),
       t(`Animation: a claw comes down, grabs the cart and drops it in the slot. Popup: “Pick any Box from queue”.`,`Hiệu ứng: móng gắp hạ xuống, gắp xe và thả vào slot. Popup: “Pick any Box from queue”.`)
     ]),unlockB(9),demo('mPickup',t('The player taps a cart deep in a queue. It rolls straight to a free slot.','Người chơi chạm một xe nằm sâu trong hàng. Xe chạy thẳng lên slot trống.')))+
     ent(N.bo2,ul([
-      t(`Clears the 3 mine carts in the slots at once and frees those slots.`,`Xóa cùng lúc 3 xe mỏ trên slot và trả lại các slot đó.`),
+      t(`Picks the 3 carts in the slots with the most miners left. A tie: picked at random.`,
+        `Chọn 3 xe trên slot còn nhiều thợ mỏ nhất. Bằng nhau thì chọn ngẫu nhiên.`),
+      t(`Their miners jump out at once and can take bricks of their color from anywhere on the wall, jumping over other bricks.`,
+        `Thợ mỏ của các xe đó nhảy ra cùng lúc và lấy được gạch cùng màu ở bất cứ đâu trên tường, nhảy qua các viên gạch khác.`),
+      t(`The carts clear and their slots free up.`,`Các xe đó biến mất và slot trống lại.`),
       t(`Helps when carts are stuck because their color has no reachable brick.`,`Giúp khi xe bị kẹt vì màu của chúng không còn gạch lấy được.`),
-      t(`Which 3 carts when more than 3 slots are full: TBD. Fewer than 3 carts: TBD.`,`Chọn 3 xe nào khi có hơn 3 slot đầy: TBD. Ít hơn 3 xe: TBD.`),
-      t(`What happens to the miners and bricks those carts had not used yet: TBD.`,`Thợ mỏ và gạch mà các xe đó chưa dùng hết sẽ ra sao: TBD.`)
-    ]),unlockB('TBD'),demo('mRemove',t('The player uses Remove. The 3 carts in the slots clear and the slots free up.','Người chơi dùng Remove. 3 xe trên slot biến mất và slot trống lại.')))+
+      t(`Fewer than 3 carts in the slots: TBD.`,`Trên slot có ít hơn 3 xe: TBD.`)
+    ]),unlockB('TBD'),demo('mRemove',t('The player uses Remove. The 3 fullest carts empty out at once and free their slots.','Người chơi dùng Remove. 3 xe nhiều thợ mỏ nhất cho thợ mỏ ra hết cùng lúc và trả lại slot.')))+
     ent(N.bo3,ul([
       t(`The player picks a color. Every brick of that color on the wall clears, reachable or not.`,`Người chơi chọn một màu. Mọi viên gạch màu đó trên tường đều bị xóa, kể cả gạch chưa lấy được.`),
       t(`Every cart of that color clears too, in the slots and in the queues. Their slots free up and their columns move up.`,`Mọi xe mỏ màu đó cũng bị xóa, cả trên slot lẫn trong hàng. Slot của chúng trống lại và cột của chúng dồn lên.`),
-      t(`How the player picks the color (tap a brick or a cart): TBD. Whether cleared bricks go onto the train: TBD.`,`Cách chọn màu (chạm gạch hay chạm xe): TBD. Gạch bị xóa có được chất lên xe lửa không: TBD.`),
+      t(`Cleared bricks just disappear. They are not loaded onto the train. How the player picks the color (tap a brick or a cart): TBD.`,`Gạch bị xóa biến mất luôn, không chất lên xe lửa. Cách chọn màu (chạm gạch hay chạm xe): TBD.`),
       t(`Animation: a whirlwind sweeps the color off the wall. Popup: “Clear all tiles of the selected color.”`,`Hiệu ứng: một cơn lốc cuốn màu đó khỏi tường. Popup: “Clear all tiles of the selected color.”`)
     ]),unlockB(16),demo('mTornado',t('The player picks red. All red bricks and every red cart, in the slots and the queues, clear.','Người chơi chọn màu đỏ. Mọi gạch đỏ và mọi xe đỏ, trên slot lẫn trong hàng, đều biến mất.')));
 
@@ -1338,7 +1353,7 @@ function view(l){
     [t('Booster','Công cụ'),t('Popup text','Nội dung popup'),t('Unlocks at level','Mở ở màn'),t('Free boosters','Số lượt tặng')],
     [
       [N.bo1,popup('Pick any Box from queue','Chọn bất kỳ xe nào trong hàng'),lvl(9),lvl(3)],
-      [N.bo2,popup('Clear 3 carts from the slots','Xóa 3 xe trên slot'),lvl('TBD'),lvl(3)],
+      [N.bo2,popup('Send out the 3 fullest carts','Cho 3 xe nhiều thợ mỏ nhất ra hết'),lvl('TBD'),lvl(3)],
       [N.bo3,popup('Clear all tiles of the selected color.','Xóa mọi gạch của màu đã chọn.'),lvl(16),lvl(3)]
     ]);
 
@@ -1395,7 +1410,7 @@ function view(l){
 
   B['booster-object-concept']=
     ent(N.bo1,params([[look,t('A blue claw with a pink top.','Móng gắp màu xanh, phần trên màu hồng.')],[an,t('The claw drops onto the cart, grabs it and carries it to the slot.','Móng gắp hạ xuống xe, gắp lên và mang tới slot.')]]))+
-    ent(N.bo2,params([[look,'TBD'],[an,t('The 3 slot carts pop with a puff of dust.','3 xe trên slot nổ bụp kèm làn bụi.')]]))+
+    ent(N.bo2,params([[look,'TBD'],[an,t('Miners pour out of the 3 chosen carts at once, then the empty carts pop with a puff of dust.','Thợ mỏ ùa ra cùng lúc khỏi 3 xe được chọn, rồi các xe trống nổ bụp kèm làn bụi.')]]))+
     ent(N.bo3,params([[look,t('A blue whirlwind with a pink center.','Cơn lốc màu xanh, tâm màu hồng.')],[an,t('A whirlwind spins over the wall and sucks up every brick and cart of the color.','Cơn lốc xoáy qua tường và cuốn sạch mọi gạch và xe của màu đó.')]]));
 
   /* ===== 4. SFX & haptics ===== */
@@ -1453,6 +1468,10 @@ function view(l){
     rc(t('Level loop back','Lặp lại màn chơi'),[
       ['level_loop_last_level',t('Last level. After it, the game loops back.','Màn cuối cùng. Sau màn này, game quay lại lặp màn.'),'40',t('level','màn')],
       ['level_loop_start_level',t('Level the loop starts from','Màn bắt đầu vòng lặp'),'21',t('level','màn')]
+    ])+
+    rc(t('Speed up','Speed up'),[
+      ['speed_up_daily_minutes',t('Speed up time the player gets each day','Thời gian Speed up người chơi có mỗi ngày'),'20',t('min','phút')],
+      ['speed_up_multiplier',t('Game speed while Speed up is on','Tốc độ chơi khi bật Speed up'),'2.0×','×']
     ])+
     rc(t('Lives','Mạng'),[
       ['lives_max',t('Maximum lives','Số mạng tối đa'),'5',lives],
@@ -1612,6 +1631,16 @@ function view(l){
         t(`Added Hidden Cart: hides its color and number until it is the front cart of its column.`,`Thêm Xe mỏ ẩn: ẩn màu và con số cho tới khi lên làm xe đầu của cột.`),
         t(`Added Linked Carts: two chained carts in different columns, sent together once both are at the front.`,`Thêm Xe mỏ nối nhau: hai xe nối xích ở hai cột khác nhau, cùng đi lên khi cả hai đã ở đầu cột.`),
         t(`Filled 1.4, 2.3, 3.3, their SFX rows and the unlock order. Unlock levels TBD until the config sheet has them.`,`Điền mục 1.4, 2.3, 3.3, dòng SFX và thứ tự mở khóa. Màn mở khóa ghi TBD cho tới khi có sheet config.`)
+      ])))+
+    day(t('4 Dec 2026, rule updates','04/12/2026, cập nhật luật chơi'),
+      ent(t('Core rules','Luật chơi chính'),ul([
+        t(`Wall layout from the level config. 1–5 cart columns. 5–40 miners per cart. No more carts once slots are full.`,`Bố cục tường theo config của màn. 1–5 cột xe. 5–40 thợ mỏ mỗi xe. Hết slot thì không đưa thêm xe lên.`),
+        t(`Miners clear from the lowest row up, fill the car nearest the locomotive first, then walk off to the right.`,`Thợ mỏ lấy gạch từ hàng thấp nhất, chất toa gần đầu tàu trước, rồi đi ra bên phải.`),
+        t(`Removed the session length. RV Slot max is 6. Added Speed up (20 min a day) to 1.3 and remote config.`,`Bỏ thời lượng màn. RV Slot tối đa 6. Thêm Speed up (20 phút mỗi ngày) vào 1.3 và remote config.`)
+      ]))+
+      ent(t('Elements and boosters','Yếu tố và booster'),ul([
+        t(`Linked Carts need 2 empty slots. Removed the reference notes from elements.`,`Linked Carts cần 2 slot trống. Bỏ ghi chú tham khảo trong phần yếu tố.`),
+        t(`Pick Up needs an empty slot. Remove sends out the 3 fullest carts, whose miners reach any brick. Tornado bricks just disappear.`,`Pick Up cần slot trống. Remove cho 3 xe nhiều thợ mỏ nhất ra hết, thợ mỏ lấy được gạch ở bất cứ đâu. Gạch bị Tornado xóa thì biến mất luôn.`)
       ])))+
     day(t('4 Dec 2026, boosters','04/12/2026, booster'),
       ent(t('Boosters','Booster'),ul([
