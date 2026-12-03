@@ -761,92 +761,115 @@ const DEMOS={
       ['.nq','transform',[[3.3,T(0,0)],[4.0,T(0,-96)]]]
     ]}
 };
-/* Miner Flow play screen: A pixel picture on the board, B ant nest, C ants, D slots, E tile queues.
+/* Miner Flow play screen: A brick wall, B brick train, C miners, D slots, E mine cart queues.
    Animated by heroTracks() with the same Web Animations runner idea as the demos (loop of HERO_D seconds). */
-const HERO_D=8;
-const PIX=['...bbbb...','..bccccb..','.bcwwwwcb.','bcwwppwwcb','bcwppppwcb','bcwwppwwcb','.bcwwwwcb.','..bccccb..','...bbbb...'];
-const PX0=100,PY0=44,PS=14,WHITE='#F3F1EA';
-const PCOL={b:'f2',c:'f8',p:'f7'};
-const NEST=[170,226];
-const ANT_T=[1.9,2.6,3.3,4.0];  /* the moment each ant leaves the nest */
-const ANT_GO=.95,ANT_BACK=.95;
-const ANT_TGT=[3,4,5,6].map(c=>[PX0+c*PS+PS/2,PY0+8*PS+PS/2]);  /* bottom row of the outer blue ring */
-function tileSVG(x,y,w,h,fill,n,light){
-  const f=fill.startsWith('f')?`class="${fill}"`:`fill="${fill}"`;
-  return `<rect ${f} x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><rect class="lip" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/>`+
-         `<rect ${f} x="${x}" y="${y}" width="${w}" height="${h-5}" rx="9"/>`+
-         (n!=null?`<text class="bn${light?' l':''}" x="${x+w/2}" y="${y+(h-5)/2}" dy=".34em">${n}</text>`:'');
+const HERO_D=9.6;
+const BROWN='#9A5B2E',SKIN='#F2C9A0';
+/* o brown frame, c light blue, r red, b blue */
+const WALL=['oooooooooooooo','occrrccccbbcco','ocrrrrccbbbbco','occrrccccbbcco','occcccccccccco','occbbcccrrrcco','oooooooooooooo'];
+const WX0=30,WY0=14,WS=20;
+const WCOL={c:'f8',r:'f1',b:'f2'};
+const MINE_T=[2.0,2.6,3.2,3.8];  /* the moment each miner jumps out of the cart */
+const GO=.85,PICK=.15,BACK=.85;
+const MINE_TGT=[5,6,7,8].map(c=>[WX0+c*WS+WS/2,WY0+6*WS+WS/2]);  /* bottom row of the brown frame */
+const SLOT2=[112,252];
+const CAR3X=164,CAR_Y=172;
+const DROP=[0,1,2,3].map(i=>[CAR3X+8+i*11+5,CAR_Y]);
+const TRAIN_OUT=6.2,TRAIN_IN=7.5;
+function fl(f){return f.startsWith('f')?`class="${f}"`:`fill="${f}"`;}
+function cartSVG(x,y,w,h,fill,n){
+  return `<rect ${fl(fill)} x="${x}" y="${y+5}" width="${w}" height="${h-13}" rx="7"/><rect class="lip" x="${x}" y="${y+5}" width="${w}" height="${h-13}" rx="7"/>`+
+         `<rect ${fl(fill)} x="${x}" y="${y+5}" width="${w}" height="${h-17}" rx="7"/>`+
+         `<rect fill="#4B5160" x="${x-2}" y="${y}" width="${w+4}" height="8" rx="3"/>`+
+         `<circle fill="#2B2F3A" cx="${x+11}" cy="${y+h-7}" r="5.5"/><circle fill="#2B2F3A" cx="${x+w-11}" cy="${y+h-7}" r="5.5"/>`+
+         (n!=null?`<text class="bn" x="${x+w/2}" y="${y+5+(h-17)/2}" dy=".34em">${n}</text>`:'');
 }
-function antSVG(c){
-  return `<g transform="scale(1.6)"><g class="${c}"><ellipse cx="0" cy="-5" rx="2.6" ry="2.4"/><ellipse cx="0" cy="0" rx="2" ry="2.4"/><ellipse cx="0" cy="5.4" rx="3.2" ry="3.6"/></g>`+
-         `<g stroke="#18203A" stroke-width="1" opacity=".55"><path d="M-2 -1L-6 -3M-2 1L-6 2M-2 2.5L-5 6M2 -1L6 -3M2 1L6 2M2 2.5L5 6"/></g></g>`;
+function minerSVG(fill){
+  return `<g transform="scale(1.8)"><rect ${fl(fill)} x="-3.4" y="-1" width="6.8" height="8" rx="2.6"/><circle fill="${SKIN}" cx="0" cy="-4.2" r="3.2"/>`+
+         `<path ${fl(fill)} d="M-3.6 -4.6a3.6 3.6 0 0 1 7.2 0z"/><rect fill="#2B2F3A" x="-3" y="6.4" width="2.2" height="3" rx="1"/><rect fill="#2B2F3A" x=".8" y="6.4" width="2.2" height="3" rx="1"/></g>`;
+}
+function brick(x,y,fill,cls){
+  const look=fill.startsWith('f')?`class="${fill}${cls?' '+cls:''}"`:`${cls?`class="${cls}" `:''}fill="${fill}"`;
+  return `<rect ${look} x="${x}" y="${y}" width="10" height="8" rx="1.8"${cls?' style="opacity:0"':''}/>`;
+}
+function trainSVG(cls,load){
+  const car=(x,bricks)=>`<rect fill="#6B7280" x="${x}" y="${CAR_Y+4}" width="56" height="20" rx="4"/><rect fill="#3F4450" x="${x+3}" y="${CAR_Y+4}" width="50" height="5" rx="2"/>`+
+    `<circle fill="#2B2F3A" cx="${x+12}" cy="${CAR_Y+25}" r="4.5"/><circle fill="#2B2F3A" cx="${x+44}" cy="${CAR_Y+25}" r="4.5"/>`+bricks;
+  const full=(x,cs)=>cs.map((c,i)=>brick(x+8+i*11,CAR_Y-2,c)).join('');
+  const c1=load?full(40,['f1','f8',BROWN,'f2']):'',c2=load?full(102,['f2',BROWN,'f1','f8']):'';
+  const c3=load?DROP.map((d,i)=>brick(CAR3X+8+i*11,CAR_Y-2,BROWN,'cb'+i)).join(''):'';
+  return `<g class="${cls}">${car(40,c1)}${car(102,c2)}${car(CAR3X,c3)}`+
+    `<rect class="f1" x="226" y="${CAR_Y-6}" width="62" height="30" rx="6"/><rect class="f1" x="262" y="${CAR_Y-18}" width="26" height="16" rx="4"/>`+
+    `<rect fill="#2B2F3A" x="238" y="${CAR_Y-14}" width="9" height="10" rx="2"/><rect fill="#FDE68A" x="266" y="${CAR_Y-14}" width="18" height="9" rx="2"/>`+
+    `<circle fill="#2B2F3A" cx="240" cy="${CAR_Y+25}" r="5"/><circle fill="#2B2F3A" cx="274" cy="${CAR_Y+25}" r="5"/></g>`;
 }
 function fieldSVG(label){
-  let pic='';
-  PIX.forEach((row,r)=>[...row].forEach((ch,c)=>{
-    if(ch==='.')return;
-    const x=PX0+c*PS,y=PY0+r*PS,tg=(r===8&&c>=3&&c<=6)?` hx${c-3}`:'';
-    const look=ch==='w'?`class="px${tg}" fill="${WHITE}" stroke="#D9D3C4" stroke-width=".8"`:`class="${PCOL[ch]} px${tg}"`;
-    pic+=`<rect ${look} x="${x+.6}" y="${y+.6}" width="${PS-1.2}" height="${PS-1.2}" rx="2.5"/>`;
+  let wall='';
+  WALL.forEach((row,r)=>[...row].forEach((ch,c)=>{
+    const x=WX0+c*WS,y=WY0+r*WS,tg=(r===6&&c>=5&&c<=8)?`hx${c-5}`:'';
+    const look=ch==='o'?`fill="${BROWN}"`:`class="${WCOL[ch]}"`;
+    wall+=`<g${tg?` class="${tg}"`:''}><rect ${look} x="${x+.8}" y="${y+.8}" width="${WS-1.6}" height="${WS-1.6}" rx="3"/><rect fill="#000" x="${x+.8}" y="${y+WS-4.5}" width="${WS-1.6}" height="3.7" rx="1.5" opacity=".18"/></g>`;
   }));
-  const board=`<rect x="18" y="14" width="304" height="186" rx="20" fill="#F6E6CC" stroke="#E2C9A0" stroke-width="3"/>`;
-  const nest=`<ellipse cx="${NEST[0]}" cy="${NEST[1]}" rx="21" ry="8.5" fill="#6B4423"/><ellipse cx="${NEST[0]}" cy="${NEST[1]+1.5}" rx="15" ry="5.5" fill="#3A2412"/>`;
-  let ants='';
-  ANT_T.forEach((t,i)=>{ants+=`<g transform="translate(${NEST[0]} ${NEST[1]})"><g class="ant ant${i}" style="opacity:0">${antSVG('f2')}<rect class="f2 carry${i}" x="-6" y="-24" width="12" height="12" rx="2.5" style="opacity:0"/></g></g>`;});
-  const SX=[31,89,147,205,263],SY=246;
+  const track=`<rect fill="#8B6B4A" x="0" y="${CAR_Y+27}" width="340" height="5" rx="2"/>`+
+    Array.from({length:18},(_,i)=>`<rect fill="#6B4F35" x="${4+i*19}" y="${CAR_Y+25}" width="7" height="9" rx="1.5"/>`).join('');
+  let miners='';
+  MINE_T.forEach((t,i)=>{miners+=`<g transform="translate(${SLOT2[0]} ${SLOT2[1]})"><g class="mn mn${i}" style="opacity:0">${minerSVG(BROWN)}<rect class="carry${i}" fill="${BROWN}" x="-6" y="-23" width="12" height="9" rx="2" style="opacity:0"/></g></g>`;});
+  const SX=[31,89,147,205,263],SY=232;
   let slots=SX.map(x=>`<rect class="slot" x="${x}" y="${SY}" width="46" height="46" rx="10"/>`).join('');
-  slots+=tileSVG(SX[0]+1,SY+3,44,40,WHITE,12,true);
-  const GX=[60,118,176,234],GY=316,RH=46;
-  const grid=[[['f8',6],['f2',4],['f7',4],[WHITE,10]],[[WHITE,8],['f8',5],['f2',6],['f7',3]],[['f2',5],[WHITE,6],['f8',4],['f6',2]]];
+  slots+=cartSVG(SX[0]+1,SY+3,44,40,'f8',12);
+  const GX=[60,118,176,234],GY=298,RH=48;
+  const grid=[[['f1',6],[BROWN,4],['f2',5],['f8',3]],[['f8',5],['f1',3],[BROWN,6],['f2',4]],[['f2',2],['f8',4],['f1',5],[BROWN,3]]];
   let front='',rest='',col1='';
   grid.forEach((row,r)=>row.forEach(([f,n],c)=>{
-    const tile=tileSVG(GX[c],GY+r*RH,46,40,f,n,f===WHITE);
-    if(c===1){
-      if(r===0)return;
-      col1+=`<g class="c1r${r}"${r?' style="opacity:.55"':''}>${tile}</g>`;return;
-    }
-    if(r===0)front+=tile;else rest+=`<g style="opacity:.55">${tile}</g>`;
+    const cart=cartSVG(GX[c],GY+r*RH,46,44,f,n);
+    if(c===1){if(r===0)return;col1+=`<g class="c1r${r}" style="opacity:.55">${cart}</g>`;return;}
+    if(r===0)front+=cart;else rest+=`<g style="opacity:.55">${cart}</g>`;
   }));
-  /* the tapped tile: starts at the front of queue 2, flies to slot 2, counts down, then leaves */
-  const cd=[4,3,2,1,0].map((v,i)=>`<text class="bn cd${i}" x="${GX[1]+23}" y="${GY+17.5}" dy=".34em"${i?' style="opacity:0"':''}>${v}</text>`).join('');
-  const moving=`<g class="mv"><rect class="f2" x="${GX[1]}" y="${GY}" width="46" height="40" rx="9"/><rect class="lip" x="${GX[1]}" y="${GY}" width="46" height="40" rx="9"/><rect class="f2" x="${GX[1]}" y="${GY}" width="46" height="35" rx="9"/>${cd}</g>`;
+  /* the tapped cart: starts at the front of queue 2, rolls to slot 2, counts down as miners jump out, then leaves */
+  const cd=[4,3,2,1,0].map((v,i)=>`<text class="bn cd${i}" x="${GX[1]+23}" y="${GY+18.5}" dy=".34em"${i?' style="opacity:0"':''}>${v}</text>`).join('');
+  const moving=`<g class="mv">${cartSVG(GX[1],GY,46,44,BROWN,null)}${cd}</g>`;
   const tapRing=`<circle class="tap htap" cx="${GX[1]+23}" cy="${GY+20}" r="16" style="opacity:0"/>`;
   return `<svg viewBox="0 0 340 466" role="img" aria-label="${esc(label)}">
     <g class="hscene">
-    <g class="part part-A">${board}${pic}${pin(34,30,'A')}</g>
-    <g class="part part-B">${nest}${pin(206,226,'B')}</g>
-    <g class="part part-C">${ants}${pin(132,212,'C')}</g>
-    <g class="part part-D">${slots}${pin(16,269,'D')}</g>
-    <g class="part part-E">${front}${rest}<g class="c1">${col1}</g>${pin(28,410,'E')}</g>
+    <g class="part part-A">${wall}${pin(16,20,'A')}</g>
+    <g class="part part-B">${track}${trainSVG('tr1',true)}<g class="tr2">${trainSVG('',false)}</g>${pin(318,164,'B')}</g>
+    <g class="part part-D">${slots}${pin(16,255,'D')}</g>
+    <g class="part part-E">${front}${rest}<g class="c1">${col1}</g>${pin(28,400,'E')}</g>
     <g class="part part-D">${moving}</g>
+    <g class="part part-C">${miners}${pin(70,214,'C')}</g>
     ${tapRing}
     </g>
   </svg>`;
 }
 function heroTracks(){
-  const SX2=89-118,SY2=249-316;  /* tile offset from queue front to slot 2 */
+  const SX2=89+1-118,SY2=232+1-298;  /* cart offset from queue front to slot 2 */
   const tr=[
     ['.hscene','opacity',[[0,0],[.35,1],[HERO_D-.45,1],[HERO_D,0]]],
     ['.htap','opacity',[[0,0],[.7,0],[.8,.9],[1.25,0]]],['.htap','transform',[[.7,'scale(.5)'],[1.25,'scale(1.35)']]],
     ['.mv','transform',[[1.0,T(0,0)],[1.6,T(SX2,SY2)]]],
-    ['.c1','transform',[[1.7,T(0,0)],[2.1,T(0,-46)]]],
-    ['.c1r1','opacity',[[0,.55],[1.7,.55],[2.1,1]]]
+    ['.c1','transform',[[1.7,T(0,0)],[2.1,T(0,-48)]]],
+    ['.c1r1','opacity',[[0,.55],[1.7,.55],[2.1,1]]],
+    ['.tr1','transform',[[TRAIN_OUT,T(0,0),'ease-in'],[TRAIN_OUT+1.1,T(380,0)]]],
+    ['.tr2','transform',[[0,T(-380,0)],[TRAIN_IN,T(-380,0),'ease-out'],[TRAIN_IN+1.1,T(0,0)]]]
   ];
-  ANT_T.forEach((t,i)=>{
-    const [tx,ty]=ANT_TGT[i],dx=tx-NEST[0],dy=ty+11-NEST[1];
-    tr.push([`.ant${i}`,'opacity',[[0,0],[t,0],[t+.1,1],[t+ANT_GO+ANT_BACK-.1,1],[t+ANT_GO+ANT_BACK,0]]]);
-    tr.push([`.ant${i}`,'transform',[[t,T(0,0)],[t+ANT_GO,T(dx,dy)],[t+ANT_GO+.15,T(dx,dy)],[t+ANT_GO+ANT_BACK,T(0,0)]]]);
-    tr.push([`.carry${i}`,'opacity',[[0,0],[t+ANT_GO,0],[t+ANT_GO+.08,1]]]);
-    tr.push([`.hx${i}`,'opacity',[[0,1],[t+ANT_GO,1],[t+ANT_GO+.08,0]]]);
+  MINE_T.forEach((t,i)=>{
+    const [tx,ty]=MINE_TGT[i],[cx,cy]=DROP[i];
+    const w=[tx-SLOT2[0],ty+12-SLOT2[1]],c=[cx-SLOT2[0],cy-2-SLOT2[1]];
+    const a=t+GO,b=a+PICK,d=b+BACK;
+    tr.push([`.mn${i}`,'opacity',[[0,0],[t,0],[t+.1,1],[d+.1,1],[d+.3,0]]]);
+    tr.push([`.mn${i}`,'transform',[[t,T(0,-8)],[a,T(w[0],w[1])],[b,T(w[0],w[1])],[d,T(c[0],c[1])]]]);
+    tr.push([`.carry${i}`,'opacity',[[0,0],[a,0],[a+.08,1],[d,1],[d+.08,0]]]);
+    tr.push([`.hx${i}`,'opacity',[[0,1],[a,1],[a+.08,0]]]);
+    tr.push([`.cb${i}`,'opacity',[[0,0],[d,0],[d+.08,1]]]);
   });
-  /* the number drops by 1 each time an ant leaves the nest: text cd k shows between ANT_T[k-1] and ANT_T[k] */
+  /* the number drops by 1 each time a miner jumps out: text cd k shows between MINE_T[k-1] and MINE_T[k] */
   [0,1,2,3,4].forEach(k=>{
-    const on=k?ANT_T[k-1]:0,off=k<4?ANT_T[k]:null;
+    const on=k?MINE_T[k-1]:0,off=k<4?MINE_T[k]:null;
     const fr=k?[[0,0],[on,0],[on+.08,1]]:[[0,1]];
     if(off!=null)fr.push([off,1],[off+.08,0]);
     tr.push([`.mv .cd${k}`,'opacity',fr]);
   });
-  const last=ANT_T[ANT_T.length-1]+.35;
+  const last=MINE_T[MINE_T.length-1]+.35;
   tr.push(['.mv','opacity',[[0,1],[last,1],[last+.35,0]]]);
   return tr;
 }
@@ -948,64 +971,75 @@ function view(l){
   /* PER GAME: 1.1, 1.2, 1.4 and 1.5 describe this game's own rules. */
   B['gameplay-overview']=
     ent(t('How it plays','Cách chơi'),ul([
-      t(`A pixel picture sits on the board. The player taps tiles to send ants of the same color out of the nest.`,
-        `Một bức tranh pixel nằm trên bàn chơi. Người chơi chạm vào các ô số để gọi kiến cùng màu ra khỏi tổ.`),
-      t(`Each ant carries one pixel block of its color back to the nest. The picture is taken apart from the outside in.`,
-        `Mỗi con kiến tha 1 khối pixel cùng màu về tổ. Bức tranh bị gỡ dần từ ngoài vào trong.`),
-      t(`The challenge is the tap order: there are only 5 slots, and a color whose blocks are still covered keeps its slot busy.`,
-        `Cái khó là thứ tự chạm: chỉ có 5 slot, và một màu có khối còn bị che sẽ chiếm slot mà không làm gì được.`)
+      t(`A wall of colored bricks sits at the top. A brick train runs under it. Below are the slots and the mine cart queues.`,
+        `Một bức tường gạch nhiều màu nằm ở phía trên. Bên dưới có xe lửa chở gạch chạy qua. Dưới cùng là hàng slot và các hàng xe mỏ.`),
+      t(`The player taps a mine cart. It rolls up to a slot and miners of its color jump out.`,
+        `Người chơi chạm vào một xe mỏ. Xe chạy lên slot và thợ mỏ cùng màu nhảy ra.`),
+      t(`Each miner takes 1 brick of its color off the wall and loads it onto the train. The wall comes apart from the outside in.`,
+        `Mỗi thợ mỏ lấy 1 viên gạch cùng màu trên tường và chất lên xe lửa. Bức tường bị gỡ dần từ ngoài vào trong.`),
+      t(`The train has 3 cars. When all 3 are full, it leaves and a new empty train arrives.`,
+        `Xe lửa có 3 toa. Khi cả 3 toa đều đầy, xe lửa rời đi và một xe lửa trống khác tới.`),
+      t(`The challenge is the tap order: slots are few, and a color whose bricks are still covered keeps its slot busy.`,
+        `Cái khó là thứ tự chạm: slot có hạn, và một màu có gạch còn bị che sẽ chiếm slot mà không làm gì được.`)
     ]))+
     ent(t('Win and lose','Thắng và thua'),params([
-      [t('Win','Thắng'),t(`Every pixel block of the picture is carried to the nest. The board is empty.`,`Mọi khối pixel của bức tranh đã được tha về tổ. Bàn chơi trống.`)],
-      [t('Lose','Thua'),t(`TBD, not shown in the demo. To confirm: all 5 slots are full and no ant in them can reach a block of its color.`,
-        `TBD, video chưa có. Cần xác nhận: cả 5 slot đều đầy và không con kiến nào trong đó tới được khối cùng màu.`)],
-      [t('Session','Thời lượng'),t('TBD (demo: level 6 takes about 55 s at 2x speed).','TBD (demo: màn 6 mất khoảng 55 giây ở tốc độ 2x).')]
+      [t('Win','Thắng'),t(`Every brick is off the wall. The wall is empty.`,`Mọi viên gạch đã được lấy khỏi tường. Tường trống.`)],
+      [t('Lose','Thua'),t(`TBD, not shown in the reference. To confirm: all slots are full and no miner in them can reach a brick of its color.`,
+        `TBD, tài liệu tham khảo chưa có. Cần xác nhận: mọi slot đều đầy và không thợ mỏ nào trong đó tới được gạch cùng màu.`)],
+      [t('Session','Thời lượng'),t('TBD (reference video: one level takes about 55 s at 2x speed).','TBD (video tham khảo: một màn mất khoảng 55 giây ở tốc độ 2x).')]
     ]));
 
   B['main-game-mechanics']=
-    ent(nm('Pixel picture','Bức tranh pixel'),ul([
-      t(`A picture made of small square blocks, in the board at the top of the screen. Each block has one color.`,
-        `Bức tranh gồm nhiều khối vuông nhỏ, nằm trong bàn chơi ở phía trên màn hình. Mỗi khối có một màu.`),
-      t(`Colors in the demo: blue, light blue, purple, white, orange. Picture and size per level: TBD.`,
-        `Màu trong demo: xanh dương, xanh nhạt, tím, trắng, cam. Hình và kích thước mỗi màn: TBD.`),
-      t(`Only a block on the outside of the picture can be taken. A block inside waits until the blocks around it are gone.`,
-        `Chỉ lấy được khối nằm ở mép ngoài của bức tranh. Khối bên trong phải chờ các khối bao quanh được lấy hết.`),
-      t(`Example from the demo: the white belly stays until the blue and light blue outline around it is cleared.`,
-        `Ví dụ trong demo: phần bụng trắng chỉ được lấy sau khi viền xanh dương và xanh nhạt bao quanh đã hết.`)
+    ent(nm('Brick wall','Tường gạch'),ul([
+      t(`A picture built from small colored bricks, at the top of the screen. Each brick has one color.`,
+        `Một bức tranh xây bằng các viên gạch nhỏ nhiều màu, ở phía trên màn hình. Mỗi viên có một màu.`),
+      t(`The reference level has a brown brick frame around a light blue wall with pixel butterflies. Picture and size per level: TBD.`,
+        `Màn tham khảo có khung gạch nâu bao quanh tường xanh nhạt vẽ các con bướm pixel. Hình và kích thước mỗi màn: TBD.`),
+      t(`Only a brick on the outside of the wall can be taken. A brick inside waits until the bricks around it are gone.`,
+        `Chỉ lấy được gạch ở mép ngoài của tường. Gạch bên trong phải chờ các viên bao quanh được lấy hết.`),
+      t(`Example from the reference video: the inner color waits until the outline around it is cleared.`,
+        `Ví dụ trong video tham khảo: màu bên trong chỉ được lấy sau khi viền bao quanh đã hết.`)
     ]))+
-    ent(nm('Tile queues','Hàng ô số'),ul([
-      t(`Columns of tiles under the slots (4 in the demo). Each tile has a color and a number.`,
-        `Các cột ô số nằm dưới hàng slot (demo có 4 cột). Mỗi ô có một màu và một con số.`),
-      t(`The number is how many blocks of that color the tile will collect. Numbers in the demo: 2 to 50. Per level: TBD.`,
-        `Con số là số khối cùng màu mà ô đó sẽ lấy. Số trong demo: từ 2 tới 50. Theo màn: TBD.`),
-      t(`Only the front tile of each column can be tapped. It looks raised. The tiles behind it look flat.`,
-        `Chỉ chạm được ô đầu của mỗi cột. Ô đầu trông nổi lên. Các ô phía sau trông phẳng.`),
-      t(`Tap the front tile: it moves to the leftmost empty slot. The column moves up by one.`,
-        `Chạm ô đầu: ô bay lên slot trống ngoài cùng bên trái. Cả cột dồn lên một ô.`),
-      t(`All slots full: what a tap does is TBD (not in the demo).`,`Hết slot trống: chạm vào thì thế nào: TBD (video chưa có).`)
+    ent(nm('Mine cart queues','Hàng xe mỏ'),ul([
+      t(`Columns of mine carts under the slots (4 in the video, 5 in the screenshot; per level: TBD). Each cart has a color and a number.`,
+        `Các cột xe mỏ nằm dưới hàng slot (video có 4 cột, ảnh có 5 cột; theo màn: TBD). Mỗi xe có một màu và một con số.`),
+      t(`The number is how many miners ride in the cart, so how many bricks of that color it takes. Numbers in the references: 2 to 50. Per level: TBD.`,
+        `Con số là số thợ mỏ trong xe, cũng là số gạch cùng màu xe đó lấy được. Số trong tài liệu tham khảo: từ 2 tới 50. Theo màn: TBD.`),
+      t(`Only the front cart of each column can be tapped. It looks raised. The carts behind it look flat.`,
+        `Chỉ chạm được xe đầu của mỗi cột. Xe đầu trông nổi lên. Các xe phía sau trông phẳng.`),
+      t(`Tap the front cart: it rolls to the leftmost empty slot. The column moves up by one.`,
+        `Chạm xe đầu: xe chạy lên slot trống ngoài cùng bên trái. Cả cột dồn lên một xe.`),
+      t(`All slots full: what a tap does is TBD (not in the references).`,`Hết slot trống: chạm vào thì thế nào: TBD (tài liệu tham khảo chưa có).`)
     ]))+
     ent(nm('Slots','Hàng slot'),ul([
-      t(`A row of 5 slots between the nest and the tile queues.`,`Một hàng 5 slot nằm giữa tổ kiến và các hàng ô số.`),
-      t(`A tile in a slot sends ants of its color. Every slot works at the same time.`,`Ô số trong slot gọi kiến cùng màu ra. Mọi slot chạy cùng lúc.`),
-      t(`The number drops by 1 each time one of its ants leaves the nest.`,`Con số giảm 1 mỗi khi một con kiến của ô đó rời tổ.`),
-      t(`No reachable block of its color: no ant leaves, the number stays, and the tile keeps the slot.`,
-        `Không còn khối cùng màu nào lấy được: không có kiến đi ra, con số đứng yên và ô vẫn giữ slot.`),
-      t(`At 0 the tile lifts out and the slot is free again. Slots do not shift left.`,`Về 0 thì ô bay lên biến mất và slot trống lại. Các slot không dồn sang trái.`)
+      t(`A row of slots between the train track and the cart queues. Count: TBD (5 in the video, 7 in the screenshot).`,
+        `Một hàng slot nằm giữa đường ray và các hàng xe mỏ. Số lượng: TBD (video có 5, ảnh có 7).`),
+      t(`A cart in a slot sends out its miners. Every slot works at the same time.`,`Xe mỏ trong slot cho thợ mỏ đi ra. Mọi slot chạy cùng lúc.`),
+      t(`The number drops by 1 each time one of its miners jumps out.`,`Con số giảm 1 mỗi khi một thợ mỏ của xe đó nhảy ra.`),
+      t(`No reachable brick of its color: no miner jumps out, the number stays, and the cart keeps the slot.`,
+        `Không còn gạch cùng màu nào lấy được: không thợ mỏ nào nhảy ra, con số đứng yên và xe vẫn giữ slot.`),
+      t(`At 0 the cart leaves and the slot is free again. Slots do not shift left.`,`Về 0 thì xe rời đi và slot trống lại. Các slot không dồn sang trái.`)
     ]))+
-    ent(nm('Nest and ants','Tổ và kiến'),ul([
-      t(`The nest is a hole under the board, in the middle. Every ant comes out of it and goes back into it.`,
-        `Tổ là một cái lỗ dưới bàn chơi, ở giữa. Mọi con kiến đi ra từ đây và quay về đây.`),
-      t(`An ant has the color of its tile. It walks to a reachable block of that color, picks it up and carries it home.`,
-        `Kiến có màu của ô số gọi nó. Kiến đi tới một khối cùng màu lấy được, nhấc khối lên và tha về tổ.`),
-      t(`1 ant carries 1 block. Ants walk along the edge of the board to reach the far sides of the picture.`,
-        `1 con kiến tha 1 khối. Kiến đi men theo mép bàn chơi để tới các phía xa của bức tranh.`),
-      t(`Which block an ant picks first, and walking speed: TBD (demo: the side closest to the nest goes first).`,
-        `Kiến chọn khối nào trước, và tốc độ đi: TBD (demo: phía gần tổ nhất bị lấy trước).`)
+    ent(nm('Miners','Thợ mỏ'),ul([
+      t(`A miner has the color of its cart. It jumps out, walks to a reachable brick of that color and picks it up.`,
+        `Thợ mỏ có màu của xe chở nó. Thợ mỏ nhảy ra, đi tới một viên gạch cùng màu lấy được và nhấc lên.`),
+      t(`It carries the brick to the train and drops it into a car. 1 miner moves 1 brick.`,
+        `Thợ mỏ mang gạch tới xe lửa và bỏ vào một toa. 1 thợ mỏ chuyển 1 viên gạch.`),
+      t(`Miners walk around the wall to reach its far sides.`,`Thợ mỏ đi vòng quanh tường để tới các phía xa.`),
+      t(`Which brick a miner picks first, walking speed, and what a miner does after loading: TBD.`,
+        `Thợ mỏ chọn viên nào trước, tốc độ đi, và thợ mỏ làm gì sau khi chất gạch: TBD.`)
+    ]))+
+    ent(nm('Brick train','Xe lửa chở gạch'),ul([
+      t(`A locomotive with 3 cars, on a track between the wall and the slots.`,`Một đầu máy kéo 3 toa, chạy trên đường ray giữa tường và hàng slot.`),
+      t(`Any color can go in any car. In the screenshot one car holds bricks of many colors.`,`Gạch màu nào cũng bỏ được vào toa nào. Trong ảnh có một toa chứa gạch nhiều màu.`),
+      t(`Bricks per car: TBD. Which car fills first: TBD.`,`Số gạch mỗi toa: TBD. Toa nào được chất trước: TBD.`),
+      t(`All 3 cars full: the train leaves and a new empty train arrives.`,`Cả 3 toa đầy: xe lửa rời đi và một xe lửa trống tới.`),
+      t(`What miners do while no train is there: TBD.`,`Thợ mỏ làm gì khi chưa có xe lửa: TBD.`)
     ]))+
     ent(nm('HUD','HUD'),ul([
-      t(`Top: Pause button, level number, 2x speed button.`,`Phía trên: nút Pause, số màn, nút tốc độ 2x.`),
-      t(`2x speed: grey when off, green when on, with a timer under it (demo: 19m:36s counting down). How the player gets it: TBD.`,
-        `Tốc độ 2x: xám khi tắt, xanh lá khi bật, có đồng hồ bên dưới (demo: 19m:36s đếm ngược). Cách người chơi có được: TBD.`)
+      t(`Top: star counter, level number, game speed button.`,`Phía trên: số sao, số màn, nút tốc độ chơi.`),
+      t(`Speed button: the screenshot shows “x1 »”. The video shows 2x in green with a timer under it (19m:36s counting down). How the player gets 2x, and what stars are for: TBD.`,
+        `Nút tốc độ: ảnh hiện “x1 »”. Video hiện 2x màu xanh lá kèm đồng hồ bên dưới (19m:36s đếm ngược). Cách người chơi có 2x, và sao dùng để làm gì: TBD.`)
     ]));
 
   /* FIXED: 1.3 is shared logic across projects. Keep it as it is and only change the numbers. */
@@ -1181,11 +1215,11 @@ function view(l){
       [t('Load the level','Tải màn chơi'),t('The game loads into level 1.','Trò chơi vào màn 1.'),dash,dash,dash],
       [t('Terms &amp; Conditions / Privacy Policy','Điều khoản / Chính sách quyền riêng tư'),
        t('The player taps to agree to the Terms &amp; Conditions / Privacy Policy.','Người chơi chạm đồng ý với Điều khoản / Chính sách quyền riêng tư.'),dash,dash,dash],
-      [t('Tap a tile','Chạm ô số'),t('The player taps the highlighted front tile. It moves to a slot and its ants come out.','Người chơi chạm ô đầu được làm nổi bật. Ô bay lên slot và kiến bắt đầu đi ra.'),
-       t('One front tile','Một ô đầu hàng'),tbd,dash],
-      [t('Watch the ants','Xem kiến tha khối'),t('Ants carry blocks of the tile’s color to the nest until the number hits 0.','Kiến tha các khối cùng màu về tổ cho tới khi con số về 0.'),
-       t('The picture and the nest','Bức tranh và tổ kiến'),tbd,dash],
-      [t('Level complete','Hoàn thành màn'),t('Every block of the picture is in the nest.','Mọi khối của bức tranh đã về tổ.'),dash,dash,t('Yes','Có')]
+      [t('Tap a mine cart','Chạm xe mỏ'),t('The player taps the highlighted front cart. It rolls to a slot and its miners jump out.','Người chơi chạm xe đầu được làm nổi bật. Xe chạy lên slot và thợ mỏ nhảy ra.'),
+       t('One front cart','Một xe đầu hàng'),tbd,dash],
+      [t('Watch the miners','Xem thợ mỏ chất gạch'),t('Miners load bricks of the cart’s color onto the train until the number hits 0.','Thợ mỏ chất gạch cùng màu lên xe lửa cho tới khi con số về 0.'),
+       t('The wall and the train','Tường gạch và xe lửa'),tbd,dash],
+      [t('Level complete','Hoàn thành màn'),t('Every brick is off the wall.','Mọi viên gạch đã được lấy khỏi tường.'),dash,dash,t('Yes','Có')]
     ],'wide steps-tbl');
 
   /* PER GAME: one row per element, in unlock order. Empty for now. */
@@ -1206,29 +1240,32 @@ function view(l){
 
   /* ===== 3. Object set & animation ===== */
   /* PER GAME */
-  B['game-concept']=`<p>${t('A colony of ants takes a pixel picture apart, block by block, and carries it home. Warm, bright look: orange checker background, cream board, chunky 3D blocks and cartoon ants. Based on the reference video; whether Miner Flow keeps ants or uses miners is TBD. Concept art: TBD.',
-    'Một đàn kiến gỡ bức tranh pixel từng khối một và tha về tổ. Hình ảnh tươi, ấm: nền ca rô cam, bàn chơi màu kem, khối 3D dày và kiến hoạt hình. Dựa theo video tham khảo; Miner Flow giữ kiến hay đổi sang thợ mỏ: TBD. Concept art: TBD.')}</p>`;
+  B['game-concept']=`<p>${t('Mining theme. Miners in hard hats take a brick wall apart and load the bricks onto a little red train. Bright cartoon 3D look: chunky bricks, toy-like carts and train. Concept art: TBD (reference: the level screenshot).',
+    'Chủ đề khai mỏ. Thợ mỏ đội mũ bảo hộ gỡ bức tường gạch và chất gạch lên chiếc xe lửa nhỏ màu đỏ. Hình ảnh 3D hoạt hình tươi sáng: gạch dày, xe mỏ và xe lửa như đồ chơi. Concept art: TBD (tham khảo: ảnh màn chơi).')}</p>`;
 
-  /* Miner Flow demo colors: tiles, ants and pixel blocks share them. White has no c-class, so its swatch is set inline. */
-  const colors=[[2,t('Blue','Xanh dương')],[8,t('Light blue','Xanh nhạt')],[7,t('Purple','Tím')],[6,t('Orange','Cam')]];
+  /* Colors seen in the video and the screenshot: carts, miners and bricks share them. Brown, dark blue and white have no c-class, so their swatches are set inline. */
+  const colors=[[1,t('Red','Đỏ')],[2,t('Blue','Xanh dương')],[8,t('Light blue','Xanh nhạt')],[3,t('Green','Xanh lá')],[4,t('Yellow','Vàng')],[5,t('Pink','Hồng')],[6,t('Orange','Cam')],[7,t('Purple','Tím')]];
+  const extra=[['#9A5B2E','#fff',t('Brown','Nâu')],['#1E2A8A','#fff',t('Dark blue','Xanh đậm')],['#F3F1EA','#18203A',t('White','Trắng')]];
   const anim=n=>t('Animation '+n,'Chuyển động '+n);
   B['core-game-object-concept']=
     ent(t('Color list','Bảng màu'),
-      `<p>${t('Tiles, ants and pixel blocks share one color list. These are the colors seen in the demo. Full list per level: TBD.','Ô số, kiến và khối pixel dùng chung một bảng màu. Đây là các màu thấy trong demo. Danh sách đầy đủ theo màn: TBD.')}</p>
-       <ol class="colors">${colors.map(([c,n],i)=>`<li>${cap(c,i+1)}<span><span class="sr">${i+1}: </span>${n}</span></li>`).join('')}<li><span class="cap" style="--cc:#F3F1EA;--on:#18203A" data-nosearch><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cap"/></svg><b>5</b></span><span><span class="sr">5: </span>${t('White','Trắng')}</span></li></ol>`)+
-    ent(nm('Tile','Ô số'),params([
-      [anim(1),t('Tap: the tile flies from its column to the slot.','Chạm: ô bay từ cột lên slot.')],
-      [anim(2),t('Number hits 0: the tile lifts up and fades out.','Số về 0: ô nhấc lên rồi mờ dần.')]
+      `<p>${t('Carts, miners and bricks share one color list. These are the colors seen in the references. Full list per level: TBD.','Xe mỏ, thợ mỏ và gạch dùng chung một bảng màu. Đây là các màu thấy trong tài liệu tham khảo. Danh sách đầy đủ theo màn: TBD.')}</p>
+       <ol class="colors">${colors.map(([c,n],i)=>`<li>${cap(c,i+1)}<span><span class="sr">${i+1}: </span>${n}</span></li>`).join('')}${extra.map(([cc,on,n],k)=>{const i=colors.length+k+1;return `<li><span class="cap" style="--cc:${cc};--on:${on}" data-nosearch><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cap"/></svg><b>${i}</b></span><span><span class="sr">${i}: </span>${n}</span></li>`;}).join('')}</ol>`)+
+    ent(nm('Mine cart','Xe mỏ'),params([
+      [anim(1),t('Tap: the cart rolls from its column up to the slot.','Chạm: xe chạy từ cột lên slot.')],
+      [anim(2),t('Number hits 0: the empty cart rolls away and fades out.','Số về 0: xe trống chạy đi rồi mờ dần.')]
     ]))+
-    ent(nm('Ant','Kiến'),params([
-      [anim(1),t('A stream of ants walks out of the nest, one after another.','Một dòng kiến lần lượt bò ra khỏi tổ.')],
-      [anim(2),t('Picks a block: the block lifts onto its back. It walks home and goes into the nest.','Lấy khối: khối được nhấc lên lưng kiến. Kiến bò về và chui vào tổ.')]
+    ent(nm('Miner','Thợ mỏ'),params([
+      [anim(1),t('Jumps out of the cart, one after another.','Lần lượt nhảy ra khỏi xe.')],
+      [anim(2),t('Picks a brick: lifts it overhead, walks to the train and drops it into a car.','Lấy gạch: nhấc gạch lên đầu, đi tới xe lửa và bỏ vào toa.')]
     ]))+
-    ent(nm('Pixel block','Khối pixel'),params([
-      [anim(1),t('Taken: the block leaves the picture with the ant.','Bị lấy: khối rời bức tranh cùng con kiến.')]
+    ent(nm('Brick','Viên gạch'),params([
+      [anim(1),t('Taken: the brick leaves the wall with the miner.','Bị lấy: viên gạch rời tường cùng thợ mỏ.')],
+      [anim(2),t('Loaded: the brick drops into the car and stacks up.','Chất lên: viên gạch rơi vào toa và xếp chồng lên.')]
     ]))+
-    ent(nm('Nest','Tổ kiến'),params([
-      [anim(1),t('A block arrives: small sparkle at the nest.','Có khối về tổ: lóe sáng nhỏ ở miệng tổ.')]
+    ent(nm('Brick train','Xe lửa chở gạch'),params([
+      [anim(1),t('All 3 cars full: the train pulls away along the track.','Cả 3 toa đầy: xe lửa chạy đi theo đường ray.')],
+      [anim(2),t('A new empty train rolls in and stops in place.','Một xe lửa trống chạy tới và dừng lại.')]
     ]));
 
   const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
@@ -1248,10 +1285,13 @@ function view(l){
     ['Tap','ui',t('The player taps the screen','Người chơi chạm vào màn hình'),1],
     ['Coin Reward','ui',t('The player earns coins','Người chơi nhận xu'),0],
     ['Booster Reward','ui',t('The player earns a booster','Người chơi nhận công cụ hỗ trợ'),0],
-    ['Tile Tap','core',t('The player taps a tile and it flies to a slot','Người chơi chạm ô số và ô bay lên slot'),2],
-    ['Block Pick','core',t('An ant picks up a pixel block','Kiến nhấc một khối pixel'),0],
-    ['Block Home','core',t('An ant brings a block into the nest','Kiến tha khối vào tổ'),0],
-    ['Tile Clear','core',t('A tile hits 0 and leaves its slot','Ô số về 0 và rời slot'),2]
+    ['Cart Tap','core',t('The player taps a mine cart and it rolls to a slot','Người chơi chạm xe mỏ và xe chạy lên slot'),2],
+    ['Miner Jump','core',t('A miner jumps out of a cart','Thợ mỏ nhảy ra khỏi xe'),0],
+    ['Brick Pick','core',t('A miner picks a brick off the wall','Thợ mỏ lấy một viên gạch khỏi tường'),0],
+    ['Brick Load','core',t('A miner drops a brick into a train car','Thợ mỏ bỏ gạch vào toa xe lửa'),0],
+    ['Cart Clear','core',t('A cart hits 0 and leaves its slot','Xe mỏ về 0 và rời slot'),2],
+    ['Train Leave','core',t('All 3 cars are full and the train pulls away','Cả 3 toa đầy và xe lửa chạy đi'),2],
+    ['Train Arrive','core',t('A new empty train rolls in','Một xe lửa trống chạy tới'),0]
   ];
   B['sfx--haptics']=table(t('SFX and haptics','Âm thanh và rung'),
     [t('Name','Tên'),t('Category','Nhóm'),t('Plays when','Phát khi'),t('Haptic','Rung')],
@@ -1437,10 +1477,15 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('3 Dec 2026, miner theme','03/12/2026, chủ đề khai mỏ'),
+      ent(t('Theme','Chủ đề'),ul([
+        t(`Switched to the miner theme: brick wall, mine carts, miners, and a 3-car brick train that leaves when full.`,`Đổi sang chủ đề khai mỏ: tường gạch, xe mỏ, thợ mỏ, và xe lửa chở gạch 3 toa rời đi khi đầy.`),
+        t(`Redrew the play-screen sketch from the level screenshot.`,`Vẽ lại hình màn chơi theo ảnh màn chơi.`)
+      ])))+
     day(t('3 Dec 2026','03/12/2026'),
       ent(t('New document','Tài liệu mới'),ul([
         t(`Created this GDD from the template.`,`Tạo tài liệu này từ template.`),
-        t(`Core rules (1.1, 1.2), FTUE level 1 and the play-screen sketch written from the reference gameplay video.`,`Viết luật chơi chính (1.1, 1.2), FTUE màn 1 và hình màn chơi theo video gameplay tham khảo.`),
+        t(`Core rules (1.1, 1.2), FTUE level 1 and the play-screen sketch written from the reference gameplay video (ant theme).`,`Viết luật chơi chính (1.1, 1.2), FTUE màn 1 và hình màn chơi theo video gameplay tham khảo (chủ đề kiến).`),
         t(`Left out: win screen bonus (End Game minigame), Limited Time Reward, Skip Level, Retry with Booster.`,`Không đưa vào: thưởng thêm ở màn hình thắng (End Game minigame), Quà giới hạn thời gian, Bỏ qua màn, Chơi lại kèm công cụ.`),
         t(`Elements and boosters left empty, to be added later.`,`Phần yếu tố đặc biệt và booster để trống, sẽ bổ sung sau.`)
       ])));
@@ -1448,25 +1493,25 @@ function view(l){
   /* ----- hero ----- */
   /* PER GAME: one legend row per part of the play-screen sketch (A to E), matching the part-A … part-E groups in fieldSVG */
   const legend=[
-    ['A',t('Pixel picture','Bức tranh pixel'),t('Blocks to take apart. Only the outside can be taken.','Các khối cần gỡ. Chỉ lấy được mép ngoài.')],
-    ['B',t('Nest','Tổ kiến'),t('Ants come out of it and carry blocks back into it.','Kiến đi ra từ đây và tha khối về đây.')],
-    ['C',t('Ants','Kiến'),t('Same color as their tile. 1 ant, 1 block.','Cùng màu với ô số. 1 kiến tha 1 khối.')],
-    ['D',t('Slots','Hàng slot'),t('5 slots. The number drops as ants leave; at 0 the slot frees.','5 slot. Số giảm khi kiến đi ra; về 0 thì slot trống lại.')],
-    ['E',t('Tile queues','Hàng ô số'),t('Tap the front tile of a column to send it to a slot.','Chạm ô đầu của một cột để đưa lên slot.')]
+    ['A',t('Brick wall','Tường gạch'),t('Bricks to take apart. Only the outside can be taken.','Gạch cần gỡ. Chỉ lấy được mép ngoài.')],
+    ['B',t('Brick train','Xe lửa chở gạch'),t('3 cars. All full: it leaves and a new train arrives.','3 toa. Đầy cả 3: xe lửa rời đi và xe mới tới.')],
+    ['C',t('Miners','Thợ mỏ'),t('Same color as their cart. 1 miner moves 1 brick to the train.','Cùng màu với xe mỏ. 1 thợ mỏ chuyển 1 viên gạch lên xe lửa.')],
+    ['D',t('Slots','Hàng slot'),t('The number drops as miners jump out; at 0 the slot frees.','Số giảm khi thợ mỏ nhảy ra; về 0 thì slot trống lại.')],
+    ['E',t('Mine cart queues','Hàng xe mỏ'),t('Tap the front cart of a column to send it to a slot.','Chạm xe đầu của một cột để đưa lên slot.')]
   ];
   const hero=`<div class="hero" id="top" data-sec="top" data-spy="top">
     <div>
       <h1>${GAME}</h1>
       <p class="kind">${ui.sub}</p>
-      <p class="pitch">${t(`Tap color tiles to send out the ants, and carry the whole pixel picture home, block by block.`,
-                          `Chạm các ô màu để gọi kiến, tha cả bức tranh pixel về tổ từng khối một.`)}</p>
+      <p class="pitch">${t(`Tap mine carts to send out the miners, and load the whole brick wall onto the train, brick by brick.`,
+                          `Chạm xe mỏ để thợ mỏ ra làm việc, chất cả bức tường lên xe lửa từng viên gạch một.`)}</p>
       <ul class="legend">${legend.map(g=>`<li><button type="button" data-part="${g[0]}" aria-pressed="false"><span class="pinl" data-nosearch>${g[0]}</span><span><b>${g[1]}</b><span class="d">${g[2]}</span></span></button></li>`).join('')}</ul>
     </div>
     <figure class="field${paused?' paused':''}" id="field">
-      <div class="field-box">${fieldSVG(t('Sketch of the play screen: a pixel picture on the board, the ant nest under it, a row of 5 slots and 4 tile queues below. A blue tile is tapped, goes to a slot, and 4 blue ants carry 4 blue blocks home.','Hình minh họa màn chơi: bức tranh pixel trên bàn chơi, tổ kiến bên dưới, hàng 5 slot và 4 hàng ô số ở dưới cùng. Một ô xanh được chạm, lên slot, và 4 con kiến xanh tha 4 khối xanh về tổ.'))}</div>
+      <div class="field-box">${fieldSVG(t('Sketch of the play screen: a brick wall on top, a brick train with 3 cars under it, a row of 5 slots and 4 mine cart queues below. A brown cart is tapped, rolls to a slot, and 4 brown miners load 4 brown bricks onto the train. The full train leaves and a new one arrives.','Hình minh họa màn chơi: tường gạch ở trên, xe lửa 3 toa bên dưới, hàng 5 slot và 4 hàng xe mỏ ở dưới cùng. Một xe nâu được chạm, lên slot, và 4 thợ mỏ nâu chất 4 viên gạch nâu lên xe lửa. Xe lửa đầy rời đi và xe mới tới.'))}</div>
       <div class="field-foot"><button type="button" class="pause" id="pauseBtn">${paused?ui.play:ui.pause}</button></div>
-      <figcaption>${t(`Sketch based on the reference video. The white tile in slot 1 waits: no white block is on the outside yet. Numbers are examples.`,
-                      `Hình vẽ theo video tham khảo. Ô trắng ở slot 1 đang chờ vì chưa có khối trắng nào ở mép ngoài. Các con số chỉ là ví dụ.`)}</figcaption>
+      <figcaption>${t(`Sketch based on the level screenshot. The light blue cart in slot 1 waits: the brown frame still covers every light blue brick. Numbers are examples.`,
+                      `Hình vẽ theo ảnh màn chơi. Xe xanh nhạt ở slot 1 đang chờ vì khung nâu vẫn che mọi viên gạch xanh nhạt. Các con số chỉ là ví dụ.`)}</figcaption>
     </figure>
   </div>`;
 
