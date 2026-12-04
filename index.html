@@ -804,7 +804,7 @@ const DEMOS={
       ['.qa','transform',[[2.3,T(0,0)],[2.8,T(0,-36)]]]
     ]}
 };
-/* Miner Flow play screen: A brick wall, B brick train, C miners, D slots, E mine cart queues.
+/* Miner Flow play screen: A brick wall, B warehouse, C miners, D slots, E mine cart queues.
    Animated by heroTracks() with the same Web Animations runner idea as the demos (loop of HERO_D seconds). */
 const HERO_D=9.6;
 const BROWN='#9A5B2E',SKIN='#F2C9A0';
@@ -816,10 +816,8 @@ const MINE_T=[2.0,2.6,3.2,3.8];  /* the moment each miner jumps out of the cart 
 const GO=.85,PICK=.15,BACK=.85;
 const MINE_TGT=[5,6,7,8].map(c=>[WX0+c*WS+WS/2,WY0+6*WS+WS/2]);  /* bottom row of the brown frame */
 const SLOT2=[112,252];
-const CAR3X=164,CAR1X=40,CAR_Y=172;
-/* cars fill from the one nearest the locomotive (right). In the sketch the 2 nearest are full, so the far car fills */
-const DROP=[0,1,2,3].map(i=>[CAR1X+8+i*11+5,CAR_Y]);
-const TRAIN_OUT=6.2,TRAIN_IN=7.5;
+/* the warehouse sits in the middle, right under the wall; miners walk in through its door and disappear */
+const DOOR=[170,206];
 function mcart(x,y,fill,n){
   return `<rect ${fl(fill)} x="${x}" y="${y+4}" width="${BW}" height="${BH-8}" rx="6"/><rect class="lip" x="${x}" y="${y+4}" width="${BW}" height="${BH-8}" rx="6"/>`+
          `<rect ${fl(fill)} x="${x}" y="${y+4}" width="${BW}" height="${BH-11}" rx="6"/><rect fill="#4B5160" x="${x-1}" y="${y}" width="${BW+2}" height="6" rx="2.5"/>`+
@@ -842,16 +840,10 @@ function brick(x,y,fill,cls){
   const look=fill.startsWith('f')?`class="${fill}${cls?' '+cls:''}"`:`${cls?`class="${cls}" `:''}fill="${fill}"`;
   return `<rect ${look} x="${x}" y="${y}" width="10" height="8" rx="1.8"${cls?' style="opacity:0"':''}/>`;
 }
-function trainSVG(cls,load){
-  const car=(x,bricks)=>`<rect fill="#6B7280" x="${x}" y="${CAR_Y+4}" width="56" height="20" rx="4"/><rect fill="#3F4450" x="${x+3}" y="${CAR_Y+4}" width="50" height="5" rx="2"/>`+
-    `<circle fill="#2B2F3A" cx="${x+12}" cy="${CAR_Y+25}" r="4.5"/><circle fill="#2B2F3A" cx="${x+44}" cy="${CAR_Y+25}" r="4.5"/>`+bricks;
-  const full=(x,cs)=>cs.map((c,i)=>brick(x+8+i*11,CAR_Y-2,c)).join('');
-  const c3=load?full(CAR3X,['f1','f8',BROWN,'f2']):'',c2=load?full(102,['f2',BROWN,'f1','f8']):'';
-  const c1=load?DROP.map((d,i)=>brick(CAR1X+8+i*11,CAR_Y-2,BROWN,'cb'+i)).join(''):'';
-  return `<g class="${cls}">${car(40,c1)}${car(102,c2)}${car(CAR3X,c3)}`+
-    `<rect class="f1" x="226" y="${CAR_Y-6}" width="62" height="30" rx="6"/><rect class="f1" x="262" y="${CAR_Y-18}" width="26" height="16" rx="4"/>`+
-    `<rect fill="#2B2F3A" x="238" y="${CAR_Y-14}" width="9" height="10" rx="2"/><rect fill="#FDE68A" x="266" y="${CAR_Y-14}" width="18" height="9" rx="2"/>`+
-    `<circle fill="#2B2F3A" cx="240" cy="${CAR_Y+25}" r="5"/><circle fill="#2B2F3A" cx="274" cy="${CAR_Y+25}" r="5"/></g>`;
+function warehouseSVG(){
+  return `<path fill="#7A3E1D" d="M122 186L170 160L218 186Z"/><rect fill="${BROWN}" x="130" y="184" width="80" height="38" rx="3"/>`+
+    `<rect fill="#000" x="130" y="184" width="80" height="5" opacity=".18"/><rect fill="#3B2414" x="157" y="196" width="26" height="26" rx="3"/>`+
+    `<rect fill="#FDE68A" x="138" y="194" width="12" height="9" rx="2"/><rect fill="#FDE68A" x="190" y="194" width="12" height="9" rx="2"/>`;
 }
 function fieldSVG(label){
   let wall='';
@@ -860,8 +852,6 @@ function fieldSVG(label){
     const look=ch==='o'?`fill="${BROWN}"`:`class="${WCOL[ch]}"`;
     wall+=`<g${tg?` class="${tg}"`:''}><rect ${look} x="${x+.8}" y="${y+.8}" width="${WS-1.6}" height="${WS-1.6}" rx="3"/><rect fill="#000" x="${x+.8}" y="${y+WS-4.5}" width="${WS-1.6}" height="3.7" rx="1.5" opacity=".18"/></g>`;
   }));
-  const track=`<rect fill="#8B6B4A" x="0" y="${CAR_Y+27}" width="340" height="5" rx="2"/>`+
-    Array.from({length:18},(_,i)=>`<rect fill="#6B4F35" x="${4+i*19}" y="${CAR_Y+25}" width="7" height="9" rx="1.5"/>`).join('');
   let miners='';
   MINE_T.forEach((t,i)=>{miners+=`<g transform="translate(${SLOT2[0]} ${SLOT2[1]})"><g class="mn mn${i}" style="opacity:0">${minerSVG(BROWN)}<rect class="carry${i}" fill="${BROWN}" x="-6" y="-23" width="12" height="9" rx="2" style="opacity:0"/></g></g>`;});
   const SX=[31,89,147,205,263],SY=232;
@@ -882,7 +872,7 @@ function fieldSVG(label){
   return `<svg viewBox="0 0 340 466" role="img" aria-label="${esc(label)}">
     <g class="hscene">
     <g class="part part-A">${wall}${pin(16,20,'A')}</g>
-    <g class="part part-B">${track}${trainSVG('tr1',true)}<g class="tr2">${trainSVG('',false)}</g>${pin(318,164,'B')}</g>
+    <g class="part part-B">${warehouseSVG()}${pin(234,192,'B')}</g>
     <g class="part part-D">${slots}${pin(16,255,'D')}</g>
     <g class="part part-E">${front}${rest}<g class="c1">${col1}</g>${pin(28,400,'E')}</g>
     <g class="part part-D">${moving}</g>
@@ -898,19 +888,16 @@ function heroTracks(){
     ['.htap','opacity',[[0,0],[.7,0],[.8,.9],[1.25,0]]],['.htap','transform',[[.7,'scale(.5)'],[1.25,'scale(1.35)']]],
     ['.mv','transform',[[1.0,T(0,0)],[1.6,T(SX2,SY2)]]],
     ['.c1','transform',[[1.7,T(0,0)],[2.1,T(0,-48)]]],
-    ['.c1r1','opacity',[[0,.55],[1.7,.55],[2.1,1]]],
-    ['.tr1','transform',[[TRAIN_OUT,T(0,0),'ease-in'],[TRAIN_OUT+1.1,T(380,0)]]],
-    ['.tr2','transform',[[0,T(-380,0)],[TRAIN_IN,T(-380,0),'ease-out'],[TRAIN_IN+1.1,T(0,0)]]]
+    ['.c1r1','opacity',[[0,.55],[1.7,.55],[2.1,1]]]
   ];
   MINE_T.forEach((t,i)=>{
-    const [tx,ty]=MINE_TGT[i],[cx,cy]=DROP[i];
-    const w=[tx-SLOT2[0],ty+12-SLOT2[1]],c=[cx-SLOT2[0],cy-2-SLOT2[1]];
+    const [tx,ty]=MINE_TGT[i],[cx,cy]=DOOR;
+    const w=[tx-SLOT2[0],ty+12-SLOT2[1]],c=[cx-SLOT2[0],cy-SLOT2[1]];
     const a=t+GO,b=a+PICK,d=b+BACK;
-    tr.push([`.mn${i}`,'opacity',[[0,0],[t,0],[t+.1,1],[d+1.3,1],[d+1.45,0]]]);
-    tr.push([`.mn${i}`,'transform',[[t,T(0,-8)],[a,T(w[0],w[1])],[b,T(w[0],w[1])],[d,T(c[0],c[1])],[d+1.4,T(360-SLOT2[0],c[1]+40),'linear']]]);  /* after loading, the miner walks off to the right */
-    tr.push([`.carry${i}`,'opacity',[[0,0],[a,0],[a+.08,1],[d,1],[d+.08,0]]]);
+    tr.push([`.mn${i}`,'opacity',[[0,0],[t,0],[t+.1,1],[d,1],[d+.25,0]]]);  /* the miner walks into the warehouse door and disappears */
+    tr.push([`.mn${i}`,'transform',[[t,T(0,-8)],[a,T(w[0],w[1])],[b,T(w[0],w[1])],[d,T(c[0],c[1])],[d+.25,T(c[0],c[1]+6)]]]);
+    tr.push([`.carry${i}`,'opacity',[[0,0],[a,0],[a+.08,1],[d,1],[d+.25,0]]]);
     tr.push([`.hx${i}`,'opacity',[[0,1],[a,1],[a+.08,0]]]);
-    tr.push([`.cb${i}`,'opacity',[[0,0],[d,0],[d+.08,1]]]);
   });
   /* the number drops by 1 each time a miner jumps out: text cd k shows between MINE_T[k-1] and MINE_T[k] */
   [0,1,2,3,4].forEach(k=>{
@@ -1161,14 +1148,12 @@ function view(l){
   /* PER GAME: 1.1, 1.2, 1.4 and 1.5 describe this game's own rules. */
   B['gameplay-overview']=
     ent(t('How it plays','Cách chơi'),ul([
-      t(`A wall of colored bricks sits at the top. A brick train runs under it. Below are the slots and the mine cart queues.`,
-        `Một bức tường gạch nhiều màu nằm ở phía trên. Bên dưới có xe lửa chở gạch chạy qua. Dưới cùng là hàng slot và các hàng xe mỏ.`),
+      t(`A wall of colored bricks sits at the top. A warehouse stands in the middle, right under it. Below are the slots and the mine cart queues.`,
+        `Một bức tường gạch nhiều màu nằm ở phía trên. Ngay dưới tường, ở giữa, có một nhà kho. Dưới cùng là hàng slot và các hàng xe mỏ.`),
       t(`The player taps a mine cart. It rolls up to a slot and miners of its color jump out.`,
         `Người chơi chạm vào một xe mỏ. Xe chạy lên slot và thợ mỏ cùng màu nhảy ra.`),
-      t(`Each miner takes 1 brick of its color off the wall and loads it onto the train. The wall comes apart from the outside in.`,
-        `Mỗi thợ mỏ lấy 1 viên gạch cùng màu trên tường và chất lên xe lửa. Bức tường bị gỡ dần từ ngoài vào trong.`),
-      t(`The train has 3 cars. When all 3 are full, it leaves and a new empty train arrives.`,
-        `Xe lửa có 3 toa. Khi cả 3 toa đều đầy, xe lửa rời đi và một xe lửa trống khác tới.`),
+      t(`Each miner takes 1 brick of its color off the wall and carries it into the warehouse. The wall comes apart from the outside in.`,
+        `Mỗi thợ mỏ lấy 1 viên gạch cùng màu trên tường và mang vào nhà kho. Bức tường bị gỡ dần từ ngoài vào trong.`),
       t(`The challenge is the tap order: slots are few, and a color whose bricks are still covered keeps its slot busy.`,
         `Cái khó là thứ tự chạm: slot có hạn, và một màu có gạch còn bị che sẽ chiếm slot mà không làm gì được.`)
     ]))+
@@ -1201,8 +1186,8 @@ function view(l){
       t(`All slots full: the player cannot send any more carts up.`,`Hết slot trống: người chơi không đưa thêm xe lên được.`)
     ]))+
     ent(nm('Slots','Hàng slot'),ul([
-      t(`A row of slots between the train track and the cart queues. The level config sets how many slots a level has (5 in the video, 7 in the screenshot).`,
-        `Một hàng slot nằm giữa đường ray và các hàng xe mỏ. Config của màn quyết định số slot (video có 5, ảnh có 7).`),
+      t(`A row of slots between the warehouse and the cart queues. The level config sets how many slots a level has (5 in the video, 7 in the screenshot).`,
+        `Một hàng slot nằm giữa nhà kho và các hàng xe mỏ. Config của màn quyết định số slot (video có 5, ảnh có 7).`),
       t(`A cart in a slot sends out its miners. Every slot works at the same time.`,`Xe mỏ trong slot cho thợ mỏ đi ra. Mọi slot chạy cùng lúc.`),
       t(`The number drops by 1 each time one of its miners jumps out.`,`Con số giảm 1 mỗi khi một thợ mỏ của xe đó nhảy ra.`),
       t(`No reachable brick of its color: the miners do not jump out. They wait inside the cart.`,
@@ -1214,19 +1199,17 @@ function view(l){
     ent(nm('Miners','Thợ mỏ'),ul([
       t(`A miner has the color of its cart. It jumps out, walks to a reachable brick of that color and picks it up.`,
         `Thợ mỏ có màu của xe chở nó. Thợ mỏ nhảy ra, đi tới một viên gạch cùng màu lấy được và nhấc lên.`),
-      t(`It carries the brick to the train and drops it into a car. 1 miner moves 1 brick.`,
-        `Thợ mỏ mang gạch tới xe lửa và bỏ vào một toa. 1 thợ mỏ chuyển 1 viên gạch.`),
+      t(`It carries the brick to the warehouse, walks in through the door and disappears. 1 miner moves 1 brick.`,
+        `Thợ mỏ mang gạch tới nhà kho, đi vào cửa và biến mất. 1 thợ mỏ chuyển 1 viên gạch.`),
       t(`Miners walk around the wall to reach its far sides.`,`Thợ mỏ đi vòng quanh tường để tới các phía xa.`),
       t(`Miners clear bricks from the lowest row up.`,`Thợ mỏ lấy gạch từ hàng thấp nhất lên.`),
-      t(`After loading its brick, the miner walks off the screen to the right. Walking speed: 100% normally, 300% with Speed up.`,
-        `Chất gạch xong, thợ mỏ đi ra khỏi màn hình về phía bên phải. Tốc độ đi: 100% khi bình thường, 300% khi bật Speed up.`)
+      t(`Walking speed: 100% normally, 300% with Speed up.`,
+        `Tốc độ đi: 100% khi bình thường, 300% khi bật Speed up.`)
     ]))+
-    ent(nm('Brick train','Xe lửa chở gạch'),ul([
-      t(`A locomotive with 3 cars, on a track between the wall and the slots.`,`Một đầu máy kéo 3 toa, chạy trên đường ray giữa tường và hàng slot.`),
-      t(`Any color can go in any car. In the screenshot one car holds bricks of many colors.`,`Gạch màu nào cũng bỏ được vào toa nào. Trong ảnh có một toa chứa gạch nhiều màu.`),
-      t(`Bricks per car: about 20 (exact value in config). Miners fill the first car (nearest the locomotive) first, then the next.`,`Số gạch mỗi toa: khoảng 20 viên (số chính xác theo config). Thợ mỏ chất toa đầu (gần đầu tàu nhất) trước, rồi tới toa sau.`),
-      t(`All 3 cars full: the train leaves and a new empty train arrives.`,`Cả 3 toa đầy: xe lửa rời đi và một xe lửa trống tới.`),
-      t(`A new train always comes, so miners never run out of room for bricks. While the next train rolls in, miners with a brick wait at the track and load it once the train stops.`,`Xe lửa mới luôn được đưa vào, nên thợ mỏ không bao giờ hết chỗ để gạch. Trong lúc xe mới đang chạy tới, thợ mỏ đang cầm gạch đứng chờ ở đường ray và chất gạch khi xe dừng lại.`)
+    ent(nm('Warehouse','Nhà kho'),ul([
+      t(`One warehouse in the middle of the screen, right under the wall.`,`Một nhà kho ở giữa màn hình, ngay dưới tường gạch.`),
+      t(`Miners bring their bricks here. Each miner walks in through the door with its brick and disappears.`,`Thợ mỏ mang gạch về đây. Mỗi thợ mỏ cầm gạch đi vào cửa và biến mất.`),
+      t(`It takes bricks of every color and never fills up. Miners never wait for it.`,`Nhà kho nhận gạch mọi màu và không bao giờ đầy. Thợ mỏ không bao giờ phải chờ.`)
     ]))+
     ent(nm('HUD','HUD'),ul([
       t(`Top: level number, game speed button.`,`Phía trên: số màn, nút tốc độ chơi.`),
@@ -1458,7 +1441,7 @@ function view(l){
     ent(N.bo3,ul([
       t(`The player taps a brick to pick its color. Every brick of that color on the wall clears, reachable or not.`,`Người chơi chạm một viên gạch để chọn màu của nó. Mọi viên gạch màu đó trên tường đều bị xóa, kể cả gạch chưa lấy được.`),
       t(`Every cart of that color clears too, in the slots and in the queues. Their slots free up and their columns move up.`,`Mọi xe mỏ màu đó cũng bị xóa, cả trên slot lẫn trong hàng. Slot của chúng trống lại và cột của chúng dồn lên.`),
-      t(`Cleared bricks just disappear. They are not loaded onto the train.`,`Gạch bị xóa biến mất luôn, không chất lên xe lửa.`),
+      t(`Cleared bricks just disappear. No miner carries them to the warehouse.`,`Gạch bị xóa biến mất luôn, không có thợ mỏ mang vào nhà kho.`),
       t(`Animation: a whirlwind sweeps the color off the wall. Popup: “Clear all tiles of the selected color.”`,`Hiệu ứng: một cơn lốc cuốn màu đó khỏi tường. Popup: “Clear all tiles of the selected color.”`)
     ]),unlockB(16),demo('mTornado',t('The player picks red. All red bricks and every red cart, in the slots and the queues, clear.','Người chơi chọn màu đỏ. Mọi gạch đỏ và mọi xe đỏ, trên slot lẫn trong hàng, đều biến mất.')));
 
@@ -1495,8 +1478,8 @@ function view(l){
        t('The player taps to agree to the Terms &amp; Conditions / Privacy Policy.','Người chơi chạm đồng ý với Điều khoản / Chính sách quyền riêng tư.'),dash,dash,dash],
       [t('Tap a mine cart','Chạm xe mỏ'),t('The player taps the highlighted front cart. It rolls to a slot and its miners jump out.','Người chơi chạm xe đầu được làm nổi bật. Xe chạy lên slot và thợ mỏ nhảy ra.'),
        t('One front cart','Một xe đầu hàng'),tbd,dash],
-      [t('Watch the miners','Xem thợ mỏ chất gạch'),t('Miners load bricks of the cart’s color onto the train until the number hits 0.','Thợ mỏ chất gạch cùng màu lên xe lửa cho tới khi con số về 0.'),
-       t('The wall and the train','Tường gạch và xe lửa'),tbd,dash],
+      [t('Watch the miners','Xem thợ mỏ mang gạch'),t('Miners carry bricks of the cart’s color into the warehouse until the number hits 0.','Thợ mỏ mang gạch cùng màu vào nhà kho cho tới khi con số về 0.'),
+       t('The wall and the warehouse','Tường gạch và nhà kho'),tbd,dash],
       [t('Level complete','Hoàn thành màn'),t('Every brick is off the wall.','Mọi viên gạch đã được lấy khỏi tường.'),dash,dash,t('Yes','Có')]
     ],'wide steps-tbl');
 
@@ -1540,8 +1523,8 @@ function view(l){
 
   /* ===== 3. Object set & animation ===== */
   /* PER GAME */
-  B['game-concept']=`<p>${t('Mining theme. Miners in hard hats take a brick wall apart and load the bricks onto a little red train. Bright cartoon 3D look: chunky bricks, toy-like carts and train. Concept art: TBD (reference: the level screenshot).',
-    'Chủ đề khai mỏ. Thợ mỏ đội mũ bảo hộ gỡ bức tường gạch và chất gạch lên chiếc xe lửa nhỏ màu đỏ. Hình ảnh 3D hoạt hình tươi sáng: gạch dày, xe mỏ và xe lửa như đồ chơi. Concept art: TBD (tham khảo: ảnh màn chơi).')}</p>`;
+  B['game-concept']=`<p>${t('Mining theme. Miners in hard hats take a brick wall apart and carry the bricks into a warehouse. Bright cartoon 3D look: chunky bricks, toy-like carts and warehouse. Concept art: TBD (reference: the level screenshot).',
+    'Chủ đề khai mỏ. Thợ mỏ đội mũ bảo hộ gỡ bức tường gạch và mang gạch vào nhà kho. Hình ảnh 3D hoạt hình tươi sáng: gạch dày, xe mỏ và nhà kho như đồ chơi. Concept art: TBD (tham khảo: ảnh màn chơi).')}</p>`;
 
   /* Colors seen in the video and the screenshot: carts, miners and bricks share them. Brown, dark blue and white have no c-class, so their swatches are set inline. */
   const colors=[[1,t('Red','Đỏ')],[2,t('Blue','Xanh dương')],[8,t('Light blue','Xanh nhạt')],[3,t('Green','Xanh lá')],[4,t('Yellow','Vàng')],[5,t('Pink','Hồng')],[6,t('Orange','Cam')],[7,t('Purple','Tím')]];
@@ -1557,15 +1540,15 @@ function view(l){
     ]))+
     ent(nm('Miner','Thợ mỏ'),params([
       [anim(1),t('Jumps out of the cart, one after another.','Lần lượt nhảy ra khỏi xe.')],
-      [anim(2),t('Picks a brick: lifts it overhead, walks to the train and drops it into a car.','Lấy gạch: nhấc gạch lên đầu, đi tới xe lửa và bỏ vào toa.')]
+      [anim(2),t('Picks a brick: lifts it overhead, walks to the warehouse, steps in through the door and disappears.','Lấy gạch: nhấc gạch lên đầu, đi tới nhà kho, bước vào cửa và biến mất.')]
     ]))+
     ent(nm('Brick','Viên gạch'),params([
       [anim(1),t('Taken: the brick leaves the wall with the miner.','Bị lấy: viên gạch rời tường cùng thợ mỏ.')],
-      [anim(2),t('Loaded: the brick drops into the car and stacks up.','Chất lên: viên gạch rơi vào toa và xếp chồng lên.')]
+      [anim(2),t('Stored: the brick goes into the warehouse with the miner.','Cất kho: viên gạch vào nhà kho cùng thợ mỏ.')]
     ]))+
-    ent(nm('Brick train','Xe lửa chở gạch'),params([
-      [anim(1),t('All 3 cars full: the train pulls away along the track.','Cả 3 toa đầy: xe lửa chạy đi theo đường ray.')],
-      [anim(2),t('A new empty train rolls in and stops in place.','Một xe lửa trống chạy tới và dừng lại.')]
+    ent(nm('Warehouse','Nhà kho'),params([
+      [t('Look','Hình ảnh'),t('A small brown wooden warehouse with a red roof and a wide door, in the middle under the wall.','Nhà kho gỗ nhỏ màu nâu, mái đỏ, cửa rộng, nằm giữa ngay dưới tường gạch.')],
+      [anim(1),t('A miner walks in: the door bounces a little.','Thợ mỏ đi vào: cửa nảy nhẹ.')]
     ]));
 
   const an=t('Animation','Chuyển động'),look=t('Look','Hình ảnh');
@@ -1601,10 +1584,8 @@ function view(l){
     ['Cart Tap','core',t('The player taps a mine cart and it rolls to a slot','Người chơi chạm xe mỏ và xe chạy lên slot'),2],
     ['Miner Jump','core',t('A miner jumps out of a cart','Thợ mỏ nhảy ra khỏi xe'),0],
     ['Brick Pick','core',t('A miner picks a brick off the wall','Thợ mỏ lấy một viên gạch khỏi tường'),0],
-    ['Brick Load','core',t('A miner drops a brick into a train car','Thợ mỏ bỏ gạch vào toa xe lửa'),0],
+    ['Brick Store','core',t('A miner walks into the warehouse with a brick','Thợ mỏ cầm gạch đi vào nhà kho'),0],
     ['Cart Clear','core',t('A cart hits 0 and leaves its slot','Xe mỏ về 0 và rời slot'),2],
-    ['Train Leave','core',t('All 3 cars are full and the train pulls away','Cả 3 toa đầy và xe lửa chạy đi'),2],
-    ['Train Arrive','core',t('A new empty train rolls in','Một xe lửa trống chạy tới'),0],
     ['Hidden Reveal','el',t('A hidden cart reaches the front and shows its color','Xe mỏ ẩn lên đầu cột và hiện màu'),0],
     ['Chain Break','el',t('Linked carts are tapped and the chain snaps','Chạm xe mỏ nối nhau và xích đứt'),1],
     ['Counter Tick','el',t('A lock or blocker counter goes down by 1','Bộ đếm của khóa hoặc tấm chặn giảm 1'),0],
@@ -1834,17 +1815,17 @@ function view(l){
   const sysD=(name,body,tags,dm)=>ent(name,body,tags,dm).replace('<div class="ent">','<div class="ent sys">');
   B['leaderboard']=wideEnt(
     sysD(nm('Leaderboard','Bảng xếp hạng'),
-      lead(t(`A 7-day ranking against a group of 50 players. The score comes from the bricks the player loads onto the train. At the end of a won level, bricks loaded × the streak multiplier are added to the score. When the 7 days end, the final ranks decide the rewards.`,
-        `Bảng xếp hạng 7 ngày, đấu trong nhóm 50 người chơi. Điểm đến từ số gạch người chơi chất lên xe lửa. Cuối mỗi màn thắng, số gạch đã chất × hệ số streak được cộng vào điểm. Hết 7 ngày, thứ hạng cuối cùng quyết định phần thưởng.`))+
+      lead(t(`A 7-day ranking against a group of 50 players. The score comes from the bricks the player's miners carry into the warehouse. At the end of a won level, bricks stored × the streak multiplier are added to the score. When the 7 days end, the final ranks decide the rewards.`,
+        `Bảng xếp hạng 7 ngày, đấu trong nhóm 50 người chơi. Điểm đến từ số gạch thợ mỏ của người chơi mang vào nhà kho. Cuối mỗi màn thắng, số gạch đã cất × hệ số streak được cộng vào điểm. Hết 7 ngày, thứ hạng cuối cùng quyết định phần thưởng.`))+
       tiles([[t('7 days','7 ngày'),t('One round','Một vòng')],['×5',t('Max streak multiplier','Hệ số streak tối đa'),'hot'],['50',t('Players per group','Số người mỗi nhóm')],[t('Level 10','Màn 10'),t('Unlocks on Level Complete','Mở ở Level Complete')]])+
       panel(t('Unlock','Mở khóa'),ul([
         t(`The leaderboard unlocks on the Level Complete screen of level 10.`,`Bảng xếp hạng mở ở màn hình Level Complete của màn 10.`),
         t(`Bricks count for the score only after the leaderboard is unlocked.`,`Gạch chỉ được tính điểm sau khi đã mở Bảng xếp hạng.`)
       ]))+
       panel(t('Score','Điểm'),ul([
-        t(`Each brick a miner loads onto the train in the level counts as 1.`,`Mỗi viên gạch thợ mỏ chất lên xe lửa trong màn tính là 1.`),
-        t(`Bricks cleared by Tornado do not count, because they are not loaded onto the train.`,`Gạch bị Tornado xóa không được tính, vì không được chất lên xe lửa.`),
-        t(`At the end of a won level: score added = bricks loaded × the leaderboard streak multiplier.`,`Cuối màn thắng: điểm cộng thêm = số gạch đã chất × hệ số streak của Bảng xếp hạng.`),
+        t(`Each brick a miner carries into the warehouse in the level counts as 1.`,`Mỗi viên gạch thợ mỏ mang vào nhà kho trong màn tính là 1.`),
+        t(`Bricks cleared by Tornado do not count, because no miner carries them to the warehouse.`,`Gạch bị Tornado xóa không được tính, vì không có thợ mỏ mang vào nhà kho.`),
+        t(`At the end of a won level: score added = bricks stored × the leaderboard streak multiplier.`,`Cuối màn thắng: điểm cộng thêm = số gạch đã cất × hệ số streak của Bảng xếp hạng.`),
         t(`The Victory screen shows the score earned in the level and updates the player's rank.`,`Màn hình Victory hiện số điểm nhận được trong màn và cập nhật thứ hạng của người chơi.`),
         t(`Example: 120 bricks at ×3 = 360 points.`,`Ví dụ: 120 gạch ở ×3 = 360 điểm.`),
         t(`Bricks count only on a win. Lose or quit: the bricks of that attempt are lost.`,`Gạch chỉ được tính khi thắng. Thua hoặc thoát: mất số gạch của lượt đó.`)
@@ -1871,7 +1852,7 @@ function view(l){
       panel(t('Bots: goal and inputs','Bot: mục tiêu và đầu vào'),ul([
         t(`The other 49 players in a group are bots. Their scores grow on their own so the board looks like real people playing.`,`49 người còn lại trong nhóm là bot. Điểm của bot tự tăng để bảng trông như người thật đang chơi.`),
         t(`<b>Goal:</b> the player's reward depends on how often they play. More levels won per day = a higher rank.`,`<b>Mục tiêu:</b> phần thưởng của người chơi phụ thuộc vào tần suất chơi. Thắng nhiều màn mỗi ngày hơn = hạng cao hơn.`),
-        t(`<b>Average level:</b> 184 bricks loaded, an assumption kept from Jelly Smash. Check it against Miner Flow levels 11–20.`,`<b>Màn trung bình:</b> 184 viên gạch được chất, giả định giữ từ Jelly Smash. Cần đối chiếu với màn 11–20 của Miner Flow.`)+' '+inf,
+        t(`<b>Average level:</b> 184 bricks stored, an assumption kept from Jelly Smash. Check it against Miner Flow levels 11–20.`,`<b>Màn trung bình:</b> 184 viên gạch được cất, giả định giữ từ Jelly Smash. Cần đối chiếu với màn 11–20 của Miner Flow.`)+' '+inf,
         t(`<b>Hidden target:</b> 20 levels won per day. A player who wins this many each day scores a little more than the top bots' best day, so they usually take rank 1. The player never sees this number.`,`<b>Target ẩn:</b> thắng 20 màn mỗi ngày. Người chơi đạt mức này mỗi ngày được điểm cao hơn một chút so với ngày tốt nhất của nhóm bot top, nên thường đứng hạng 1. Người chơi không thấy con số này.`),
         t(`The daily point ranges below come from these two numbers.`,`Khoảng điểm mỗi ngày bên dưới được tính từ hai con số này.`),
         t(`Bots do not react to the player: no catch-up, no slow-down. The player's own effort decides the rank.`,`Bot không phản ứng theo người chơi: không đuổi theo, không chậm lại. Công sức của người chơi quyết định thứ hạng.`)
@@ -1939,7 +1920,7 @@ function view(l){
       panel(t('Screens','Màn hình'),ul([
         t(`<b>Home icon:</b> a podium with the round countdown, the current streak multiplier and a red badge. Tap to open the board.`,`<b>Biểu tượng ở màn hình chính:</b> bục xếp hạng kèm đồng hồ đếm ngược của vòng, hệ số streak hiện tại và chấm đỏ. Chạm để mở bảng.`),
         t(`<b>Board:</b> title, round countdown, ranking list of 50, and a “Play” button that starts the next level.`,`<b>Bảng:</b> tiêu đề, đồng hồ đếm ngược, danh sách xếp hạng 50 người, và nút “Chơi” để vào màn tiếp theo.`),
-        t(`<b>Info (i):</b> how it works in 3 pictures: load bricks → win in a row for up to ×5 → top the board for coins and boosters.`,`<b>Thông tin (i):</b> cách chơi bằng 3 hình: chất gạch → thắng liên tiếp để nhân tới ×5 → lên top để nhận xu và booster.`),
+        t(`<b>Info (i):</b> how it works in 3 pictures: store bricks → win in a row for up to ×5 → top the board for coins and boosters.`,`<b>Thông tin (i):</b> cách chơi bằng 3 hình: cất gạch → thắng liên tiếp để nhân tới ×5 → lên top để nhận xu và booster.`),
         t(`<b>Victory screen:</b> the score earned in the level and the player's updated rank. The Collection Event bar (7.3) updates right after.`,`<b>Màn hình Victory:</b> số điểm nhận được trong màn và thứ hạng mới của người chơi. Ngay sau đó thanh Collection Event (mục 7.3) cập nhật.`),
         t(`<b>Reward screen (Home):</b> final rank and the reward, with a “Claim” button. After the claim, the new round starts.`,`<b>Màn hình nhận thưởng (màn hình chính):</b> hạng cuối cùng và phần thưởng, kèm nút “Nhận”. Nhận xong thì vòng mới bắt đầu.`),
         t(`<b>Order on the Victory screen:</b> the Leaderboard score and rank update first, then the Collection Event (7.3) bricks and progress bar.`,`<b>Thứ tự ở màn hình Victory:</b> điểm và hạng Bảng xếp hạng cập nhật trước, sau đó tới gạch và thanh tiến độ của Collection Event (mục 7.3).`)
@@ -1990,8 +1971,8 @@ function view(l){
         ]))+
       panel(t('Milestones: collect bricks','Các mốc: thu thập gạch'),ul([
         t(`The track has 20 milestones. Only 1 milestone is active at a time. Each one has 1 bricks color, a bricks count and 1 reward.`,`Thanh tiến độ có 20 mốc. Mỗi lúc chỉ có 1 mốc đang chạy. Mỗi mốc có 1 màu gạch, số gạch cần thu và 1 phần thưởng.`),
-        t(`Every brick of the active milestone's color that a miner loads onto the train counts as 1. Bricks cleared by Tornado do not count.`,`Mỗi viên gạch cùng màu với mốc đang chạy mà thợ mỏ chất lên xe lửa tính là 1. Gạch bị Tornado xóa không được tính.`),
-        t(`In the level, each brick of that color loaded onto the train flies a small brick icon to a counter under the HUD.`,`Trong màn, mỗi viên gạch màu đó được chất lên xe lửa bay một biểu tượng gạch nhỏ tới bộ đếm dưới HUD.`),
+        t(`Every brick of the active milestone's color that a miner carries into the warehouse counts as 1. Bricks cleared by Tornado do not count.`,`Mỗi viên gạch cùng màu với mốc đang chạy mà thợ mỏ mang vào nhà kho tính là 1. Gạch bị Tornado xóa không được tính.`),
+        t(`In the level, each brick of that color carried into the warehouse flies a small brick icon to a counter under the HUD.`,`Trong màn, mỗi viên gạch màu đó được mang vào nhà kho bay một biểu tượng gạch nhỏ tới bộ đếm dưới HUD.`),
         t(`Bricks is only added when the level is won. Lose or quit: the bricks from that attempt is lost.`,`Gạch chỉ được cộng khi thắng màn. Thua hoặc thoát: mất số gạch của lượt đó.`),
         t(`On the Victory screen, right after the Leaderboard update (7.4), the game adds the bricks collected and fills the progress bar.`,`Ở màn hình Victory, ngay sau khi Bảng xếp hạng (mục 7.4) cập nhật, game cộng số gạch thu được và cập nhật thanh tiến độ.`),
         t(`Two milestones in a row never have the same color. Bricks over the milestone's count is lost.`,`Hai mốc liền nhau không bao giờ cùng màu. Gạch dư so với yêu cầu bị mất.`)
@@ -2136,6 +2117,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('4 Dec 2026, warehouse replaces the train','04/12/2026, nhà kho thay xe lửa'),
+      ent(t('Core rules','Luật chơi chính'),ul([
+        t(`Removed the brick train. Miners now carry bricks into a warehouse in the middle, right under the wall, walk in and disappear.`,`Bỏ xe lửa chở gạch. Thợ mỏ giờ mang gạch vào nhà kho ở giữa, ngay dưới tường, đi vào và biến mất.`),
+        t(`Updated 1.1, 1.2, the play-screen sketch, FTUE, objects, SFX, Tornado, Leaderboard and Collection Event to match.`,`Cập nhật 1.1, 1.2, hình minh họa màn chơi, FTUE, object, SFX, Tornado, Bảng xếp hạng và Collection Event cho khớp.`)
+      ])))+
     day(t('4 Dec 2026, Leaderboard and Collection Event','04/12/2026, Bảng xếp hạng và Collection Event'),
       ent(t('Live ops','Live Ops'),ul([
         t(`Added 7.3 Collection Event and 7.4 Leaderboard, copied from Jelly Smash with the same numbers, rewards and 7-day simulator.`,`Thêm 7.3 Collection Event và 7.4 Bảng xếp hạng, chép từ Jelly Smash, giữ nguyên số, phần thưởng và bản mô phỏng 7 ngày.`),
@@ -2210,8 +2196,8 @@ function view(l){
   /* PER GAME: one legend row per part of the play-screen sketch (A to E), matching the part-A … part-E groups in fieldSVG */
   const legend=[
     ['A',t('Brick wall','Tường gạch'),t('Bricks to take apart. Only the outside can be taken.','Gạch cần gỡ. Chỉ lấy được mép ngoài.')],
-    ['B',t('Brick train','Xe lửa chở gạch'),t('3 cars. All full: it leaves and a new train arrives.','3 toa. Đầy cả 3: xe lửa rời đi và xe mới tới.')],
-    ['C',t('Miners','Thợ mỏ'),t('Same color as their cart. 1 miner moves 1 brick to the train.','Cùng màu với xe mỏ. 1 thợ mỏ chuyển 1 viên gạch lên xe lửa.')],
+    ['B',t('Warehouse','Nhà kho'),t('Miners carry bricks in and disappear. It never fills up.','Thợ mỏ mang gạch vào và biến mất. Không bao giờ đầy.')],
+    ['C',t('Miners','Thợ mỏ'),t('Same color as their cart. 1 miner moves 1 brick to the warehouse.','Cùng màu với xe mỏ. 1 thợ mỏ chuyển 1 viên gạch vào nhà kho.')],
     ['D',t('Slots','Hàng slot'),t('The number drops as miners jump out; at 0 the slot frees.','Số giảm khi thợ mỏ nhảy ra; về 0 thì slot trống lại.')],
     ['E',t('Mine cart queues','Hàng xe mỏ'),t('Tap the front cart of a column to send it to a slot.','Chạm xe đầu của một cột để đưa lên slot.')]
   ];
@@ -2219,12 +2205,12 @@ function view(l){
     <div>
       <h1>${GAME}</h1>
       <p class="kind">${ui.sub}</p>
-      <p class="pitch">${t(`Tap mine carts to send out the miners, and load the whole brick wall onto the train, brick by brick.`,
-                          `Chạm xe mỏ để thợ mỏ ra làm việc, chất cả bức tường lên xe lửa từng viên gạch một.`)}</p>
+      <p class="pitch">${t(`Tap mine carts to send out the miners, and carry the whole brick wall into the warehouse, brick by brick.`,
+                          `Chạm xe mỏ để thợ mỏ ra làm việc, mang cả bức tường vào nhà kho từng viên gạch một.`)}</p>
       <ul class="legend">${legend.map(g=>`<li><button type="button" data-part="${g[0]}" aria-pressed="false"><span class="pinl" data-nosearch>${g[0]}</span><span><b>${g[1]}</b><span class="d">${g[2]}</span></span></button></li>`).join('')}</ul>
     </div>
     <figure class="field${paused?' paused':''}" id="field">
-      <div class="field-box">${fieldSVG(t('Sketch of the play screen: a brick wall on top, a brick train with 3 cars under it, a row of 5 slots and 4 mine cart queues below. A brown cart is tapped, rolls to a slot, and 4 brown miners load 4 brown bricks onto the train. The full train leaves and a new one arrives.','Hình minh họa màn chơi: tường gạch ở trên, xe lửa 3 toa bên dưới, hàng 5 slot và 4 hàng xe mỏ ở dưới cùng. Một xe nâu được chạm, lên slot, và 4 thợ mỏ nâu chất 4 viên gạch nâu lên xe lửa. Xe lửa đầy rời đi và xe mới tới.'))}</div>
+      <div class="field-box">${fieldSVG(t('Sketch of the play screen: a brick wall on top, a warehouse in the middle under it, a row of 5 slots and 4 mine cart queues below. A brown cart is tapped, rolls to a slot, and 4 brown miners carry 4 brown bricks into the warehouse and disappear.','Hình minh họa màn chơi: tường gạch ở trên, nhà kho ở giữa ngay bên dưới, hàng 5 slot và 4 hàng xe mỏ ở dưới cùng. Một xe nâu được chạm, lên slot, và 4 thợ mỏ nâu mang 4 viên gạch nâu vào nhà kho rồi biến mất.'))}</div>
       <div class="field-foot"><button type="button" class="pause" id="pauseBtn">${paused?ui.play:ui.pause}</button></div>
       <figcaption>${t(`Sketch based on the level screenshot. The light blue cart in slot 1 waits: the brown frame still covers every light blue brick. Slot count and numbers are only examples.`,
                       `Hình vẽ theo ảnh màn chơi. Xe xanh nhạt ở slot 1 đang chờ vì khung nâu vẫn che mọi viên gạch xanh nhạt. Số slot và các con số chỉ là ví dụ.`)}</figcaption>
