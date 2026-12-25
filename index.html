@@ -1636,9 +1636,9 @@ function view(l){
       ['collection_event_cooldown_hours',t('Cooldown between two events','Thời gian nghỉ giữa hai sự kiện'),'24',t('h','giờ')],
       ['collection_event_first_set',t('Set of the first event','Bộ mốc của sự kiện đầu tiên'),'easy',t('set','bộ')],
       ['collection_event_set_threshold',t('Last progress that moves the pick from Easy/Medium to Medium/Hard','Tiến độ lần trước để chuyển từ Dễ/Trung bình sang Trung bình/Khó'),'50','%'],
-      ['collection_event_colors_easy',t('Easy: color of each milestone (Y yellow, R red, B blue, P purple)','Dễ: màu của từng mốc (Y vàng, R đỏ, B xanh, P tím)'),'Y, R, B, P, B, R, Y, B, R, P, R, B, Y, P, R, Y, B, P, Y, P',t('list','danh sách')],
-      ['collection_event_colors_medium',t('Medium: color of each milestone','Trung bình: màu của từng mốc'),'R, Y, P, R, P, B, P, Y, P, Y, B, R, P, B, Y, B, Y, R, B, R',t('list','danh sách')],
-      ['collection_event_colors_hard',t('Hard: color of each milestone','Khó: màu của từng mốc'),'B, P, Y, B, R, Y, B, R, B, R, Y, P, R, Y, P, R, P, Y, P, B',t('list','danh sách')],
+      ['collection_event_colors_easy',t('Easy: color of each milestone (R red, B blue, L light blue, G green, Y yellow, P pink, O orange, N purple, H brown, D dark blue, W white, same letters as the level files)','Dễ: màu của từng mốc (R đỏ, B xanh dương, L xanh nhạt, G xanh lá, Y vàng, P hồng, O cam, N tím, H nâu, D xanh đậm, W trắng, cùng chữ với file level)'),'R, W, L, H, D, G, P, O, D, N, Y, R, B, H, G, L, W, Y, O, B',t('list','danh sách')],
+      ['collection_event_colors_medium',t('Medium: color of each milestone','Trung bình: màu của từng mốc'),'L, R, Y, N, G, W, B, D, O, H, R, G, O, D, H, Y, B, P, W, L',t('list','danh sách')],
+      ['collection_event_colors_hard',t('Hard: color of each milestone','Khó: màu của từng mốc'),'W, Y, H, O, B, R, N, Y, P, D, G, L, W, B, O, H, R, G, L, D',t('list','danh sách')],
       ['collection_event_streak_max',t('Max streak multiplier','Hệ số streak tối đa'),'5','×'],
       ['collection_event_milestone_count',t('Number of milestones','Số mốc'),'20',t('count','mốc')],
       ['collection_event_milestones_easy',t('Easy: bricks needed for each milestone (rewards in 7.3)','Dễ: số gạch cần cho từng mốc (phần thưởng ở mục 7.3)'),'5, 10, 10, 15, 20, 20, 25, 25, 30, 30, 35, 40, 40, 45, 45, 50, 55, 55, 60, 60',t('bricks','gạch')],
@@ -1970,12 +1970,12 @@ function view(l){
           t(`The set is picked when the event starts and does not change during the event.`,`Bộ mốc được chọn khi sự kiện bắt đầu và không đổi trong suốt sự kiện.`)
         ]))+
       panel(t('Milestones: collect bricks','Các mốc: thu thập gạch'),ul([
-        t(`The track has 20 milestones. Only 1 milestone is active at a time. Each one has 1 bricks color, a bricks count and 1 reward.`,`Thanh tiến độ có 20 mốc. Mỗi lúc chỉ có 1 mốc đang chạy. Mỗi mốc có 1 màu gạch, số gạch cần thu và 1 phần thưởng.`),
+        t(`The track has 20 milestones. Only 1 milestone is active at a time. Each one has 1 brick color, a brick count and 1 reward.`,`Thanh tiến độ có 20 mốc. Mỗi lúc chỉ có 1 mốc đang chạy. Mỗi mốc có 1 màu gạch, số gạch cần thu và 1 phần thưởng.`),
         t(`Every brick of the active milestone's color that a miner carries into the warehouse counts as 1. Bricks cleared by Tornado do not count.`,`Mỗi viên gạch cùng màu với mốc đang chạy mà thợ mỏ mang vào nhà kho tính là 1. Gạch bị Tornado xóa không được tính.`),
         t(`In the level, each brick of that color carried into the warehouse flies a small brick icon to a counter under the HUD.`,`Trong màn, mỗi viên gạch màu đó được mang vào nhà kho bay một biểu tượng gạch nhỏ tới bộ đếm dưới HUD.`),
-        t(`Bricks is only added when the level is won. Lose or quit: the bricks from that attempt is lost.`,`Gạch chỉ được cộng khi thắng màn. Thua hoặc thoát: mất số gạch của lượt đó.`),
+        t(`Bricks are only added when the level is won. Lose or quit: the bricks from that attempt are lost.`,`Gạch chỉ được cộng khi thắng màn. Thua hoặc thoát: mất số gạch của lượt đó.`),
         t(`On the Victory screen, right after the Leaderboard update (7.4), the game adds the bricks collected and fills the progress bar.`,`Ở màn hình Victory, ngay sau khi Bảng xếp hạng (mục 7.4) cập nhật, game cộng số gạch thu được và cập nhật thanh tiến độ.`),
-        t(`Two milestones in a row never have the same color. Bricks over the milestone's count is lost.`,`Hai mốc liền nhau không bao giờ cùng màu. Gạch dư so với yêu cầu bị mất.`)
+        t(`Two milestones in a row never have the same color. Bricks over the milestone's count are lost.`,`Hai mốc liền nhau không bao giờ cùng màu. Gạch dư so với yêu cầu bị mất.`)
       ]))+
       panel(t('Streak multiplier','Hệ số streak'),
         table(t('Streak multiplier','Hệ số streak'),[t('Wins in a row','Số màn thắng liên tiếp'),t('Multiplier','Hệ số')],[
@@ -1993,8 +1993,8 @@ function view(l){
           t(`Goal: everyone who plays during the event gets a few rewards; only players who keep a win streak finish all 20.`,`Mục tiêu: ai chơi trong thời gian sự kiện cũng nhận được vài phần quà; chỉ người giữ được chuỗi thắng mới về đích cả 20 mốc.`),
           t(`<b>Easy:</b> about 60% of Medium's bricks for about half its rewards. A safe first event and a way back for players who fell behind.`,`<b>Dễ:</b> khoảng 60% số gạch của Trung bình, phần thưởng khoảng một nửa. Sự kiện đầu an toàn, và đường quay lại cho người chơi bị tụt lại.`),
           t(`<b>Medium:</b> the base set.`,`<b>Trung bình:</b> bộ chuẩn.`),
-          t(`<b>Hard:</b> about 1.6× Medium's bricks for about 1.7× its rewards. The best reward per bricks, for players who finished half or more last time.`,`<b>Khó:</b> khoảng 1,6 lần số gạch của Trung bình, phần thưởng khoảng 1,7 lần. Giá trị trên mỗi gạch cao nhất, cho người chơi đã hoàn thành từ một nửa trở lên ở lần trước.`),
-          t(`Assumption kept from Bricks Smash: about 15 bricks of one color per won level at ×1. Check it against Miner Flow levels.`,`Giả định giữ từ Bricks Smash: khoảng 15 viên gạch của một màu mỗi màn thắng ở ×1. Cần đối chiếu với các màn của Miner Flow.`)+' '+inf,
+          t(`<b>Hard:</b> about 1.6× Medium's bricks for about 1.7× its rewards. The best reward per brick, for players who finished half or more last time.`,`<b>Khó:</b> khoảng 1,6 lần số gạch của Trung bình, phần thưởng khoảng 1,7 lần. Giá trị trên mỗi gạch cao nhất, cho người chơi đã hoàn thành từ một nửa trở lên ở lần trước.`),
+          t(`Assumption kept from Jelly Smash: about 15 bricks of one color per won level at ×1. Measured on levels 18–40 (level data): about 780 bricks per level, 6–11 colors per level, about 70 bricks of a given color per level on average. Brick counts per milestone: not yet rescaled (TBD).`,`Giả định giữ từ Jelly Smash: khoảng 15 viên gạch của một màu mỗi màn thắng ở ×1. Đo trên màn 18–40 (dữ liệu level): khoảng 780 viên gạch mỗi màn, 6–11 màu mỗi màn, trung bình khoảng 70 viên của một màu mỗi màn. Số gạch từng mốc: chưa chỉnh theo số đo (TBD).`)+' '+inf,
           t(`4 phases of 5 milestones in every set. Every 5th milestone (★) is a peak reward, worth about as much as the 4 before it, so the player always sees a big goal close by.`,`Mỗi bộ có 4 giai đoạn, mỗi giai đoạn 5 mốc. Mỗi mốc thứ 5 (★) là phần thưởng đỉnh, giá trị gần bằng 4 mốc trước cộng lại, để người chơi luôn thấy một mục tiêu lớn ở gần.`),
           t(`Coin values used: 1 win = 40 coins; Pick Up ≈ 300, Remove ≈ 400, Tornado ≈ 500 coins each (3 for 900 / 1,200 / 1,500 in the shop, see 5).`,`Giá trị quy đổi: 1 màn thắng = 40 xu; Pick Up ≈ 300, Remove ≈ 400, Tornado ≈ 500 xu mỗi cái (cửa hàng bán 3 cái giá 900 / 1.200 / 1.500, xem mục 5).`)
         ])+
@@ -2014,75 +2014,77 @@ function view(l){
         `<div class="gctl" role="group" aria-label="${t('Milestone set','Bộ mốc')}" style="margin:0 0 12px">${[['easy',t('Easy','Dễ')],['medium',t('Medium','Trung bình')],['hard',t('Hard','Khó')]].map(([k,l])=>`<button type="button" class="gbtn" data-ce-set="${k}" aria-pressed="false">${l}</button>`).join('')}</div>`+
         `<div data-ce-list="easy">`+
         table(t('Easy set milestones','Các mốc bộ Dễ'),[t('Milestone','Mốc'),t('Easy: bricks needed','Dễ: gạch cần'),t('Total','Cộng dồn'),t('Reward','Phần thưởng')],[
-          ['1',t('yellow × 5','vàng × 5'),'5',t(`30 coins`,`30 xu`)],
-          ['2',t('red × 10','đỏ × 10'),'15',t(`1 Pick Up`,`1 Pick Up`)],
-          ['3',t('blue × 10','xanh × 10'),'25',t(`50 coins`,`50 xu`)],
-          ['4',t('purple × 15','tím × 15'),'40',t(`75 coins`,`75 xu`)],
-          ['5',t('blue × 20','xanh × 20'),'60',t(`★ 15 min unlimited lives + 100 coins`,`★ 15 phút tim vô hạn + 100 xu`)],
-          ['6',t('red × 20','đỏ × 20'),'80',t(`75 coins`,`75 xu`)],
-          ['7',t('yellow × 25','vàng × 25'),'105',t(`1 Remove`,`1 Remove`)],
-          ['8',t('blue × 25','xanh × 25'),'130',t(`100 coins`,`100 xu`)],
-          ['9',t('red × 30','đỏ × 30'),'160',t(`1 Pick Up`,`1 Pick Up`)],
+          ['1',t('red × 5','đỏ × 5'),'5',t(`30 coins`,`30 xu`)],
+          ['2',t('white × 10','trắng × 10'),'15',t(`1 Pick Up`,`1 Pick Up`)],
+          ['3',t('light blue × 10','xanh nhạt × 10'),'25',t(`50 coins`,`50 xu`)],
+          ['4',t('brown × 15','nâu × 15'),'40',t(`75 coins`,`75 xu`)],
+          ['5',t('dark blue × 20','xanh đậm × 20'),'60',t(`★ 15 min unlimited lives + 100 coins`,`★ 15 phút tim vô hạn + 100 xu`)],
+          ['6',t('green × 20','xanh lá × 20'),'80',t(`75 coins`,`75 xu`)],
+          ['7',t('pink × 25','hồng × 25'),'105',t(`1 Remove`,`1 Remove`)],
+          ['8',t('orange × 25','cam × 25'),'130',t(`100 coins`,`100 xu`)],
+          ['9',t('dark blue × 30','xanh đậm × 30'),'160',t(`1 Pick Up`,`1 Pick Up`)],
           ['10',t('purple × 30','tím × 30'),'190',t(`★ 1 Tornado + 150 coins`,`★ 1 Tornado + 150 xu`)],
-          ['11',t('red × 35','đỏ × 35'),'225',t(`150 coins`,`150 xu`)],
-          ['12',t('blue × 40','xanh × 40'),'265',t(`1 Pick Up`,`1 Pick Up`)],
-          ['13',t('yellow × 40','vàng × 40'),'305',t(`30 min unlimited lives`,`30 phút tim vô hạn`)],
-          ['14',t('purple × 45','tím × 45'),'350',t(`1 Remove`,`1 Remove`)],
-          ['15',t('red × 45','đỏ × 45'),'395',t(`★ 1 Tornado + 250 coins`,`★ 1 Tornado + 250 xu`)],
-          ['16',t('yellow × 50','vàng × 50'),'445',t(`200 coins`,`200 xu`)],
-          ['17',t('blue × 55','xanh × 55'),'500',t(`1 Pick Up + 1 Remove`,`1 Pick Up + 1 Remove`)],
-          ['18',t('purple × 55','tím × 55'),'555',t(`1 h unlimited lives`,`1 giờ tim vô hạn`)],
-          ['19',t('yellow × 60','vàng × 60'),'615',t(`300 coins`,`300 xu`)],
-          ['20',t('purple × 60','tím × 60'),'675',t(`★ Chest: 1,000 coins + 1 of each booster`,`★ Rương: 1.000 xu + mỗi loại booster 1 cái`)]
+          ['11',t('yellow × 35','vàng × 35'),'225',t(`150 coins`,`150 xu`)],
+          ['12',t('red × 40','đỏ × 40'),'265',t(`1 Pick Up`,`1 Pick Up`)],
+          ['13',t('blue × 40','xanh dương × 40'),'305',t(`30 min unlimited lives`,`30 phút tim vô hạn`)],
+          ['14',t('brown × 45','nâu × 45'),'350',t(`1 Remove`,`1 Remove`)],
+          ['15',t('green × 45','xanh lá × 45'),'395',t(`★ 1 Tornado + 250 coins`,`★ 1 Tornado + 250 xu`)],
+          ['16',t('light blue × 50','xanh nhạt × 50'),'445',t(`200 coins`,`200 xu`)],
+          ['17',t('white × 55','trắng × 55'),'500',t(`1 Pick Up + 1 Remove`,`1 Pick Up + 1 Remove`)],
+          ['18',t('yellow × 55','vàng × 55'),'555',t(`1 h unlimited lives`,`1 giờ tim vô hạn`)],
+          ['19',t('orange × 60','cam × 60'),'615',t(`300 coins`,`300 xu`)],
+          ['20',t('blue × 60','xanh dương × 60'),'675',t(`★ Chest: 1,000 coins + 1 of each booster`,`★ Rương: 1.000 xu + mỗi loại booster 1 cái`)]
         ],'compact')+`</div>`+
         `<div data-ce-list="medium">`+
         table(t('Medium set milestones','Các mốc bộ Trung bình'),[t('Milestone','Mốc'),t('Medium: bricks needed','Trung bình: gạch cần'),t('Total','Cộng dồn'),t('Reward','Phần thưởng')],[
-          ['1',t('red × 10','đỏ × 10'),'10',t(`50 coins`,`50 xu`)],
-          ['2',t('yellow × 15','vàng × 15'),'25',t(`1 Pick Up`,`1 Pick Up`)],
-          ['3',t('purple × 20','tím × 20'),'45',t(`100 coins`,`100 xu`)],
-          ['4',t('red × 25','đỏ × 25'),'70',t(`1 Remove`,`1 Remove`)],
-          ['5',t('purple × 30','tím × 30'),'100',t(`★ 30 min unlimited lives + 200 coins`,`★ 30 phút tim vô hạn + 200 xu`)],
-          ['6',t('blue × 40','xanh × 40'),'140',t(`150 coins`,`150 xu`)],
-          ['7',t('purple × 45','tím × 45'),'185',t(`1 Pick Up`,`1 Pick Up`)],
-          ['8',t('yellow × 50','vàng × 50'),'235',t(`1 Tornado`,`1 Tornado`)],
-          ['9',t('purple × 50','tím × 50'),'285',t(`250 coins`,`250 xu`)],
-          ['10',t('yellow × 55','vàng × 55'),'340',t(`★ 1 Pick Up + 1 Remove + 1 Tornado + 300 coins`,`★ 1 Pick Up + 1 Remove + 1 Tornado + 300 xu`)],
-          ['11',t('blue × 65','xanh × 65'),'405',t(`300 coins`,`300 xu`)],
-          ['12',t('red × 70','đỏ × 70'),'475',t(`2 Pick Up`,`2 Pick Up`)],
-          ['13',t('purple × 70','tím × 70'),'545',t(`1 h unlimited lives`,`1 giờ tim vô hạn`)],
-          ['14',t('blue × 75','xanh × 75'),'620',t(`2 Remove`,`2 Remove`)],
-          ['15',t('yellow × 80','vàng × 80'),'700',t(`★ 2 Tornado + 500 coins`,`★ 2 Tornado + 500 xu`)],
-          ['16',t('blue × 85','xanh × 85'),'785',t(`400 coins`,`400 xu`)],
-          ['17',t('yellow × 90','vàng × 90'),'875',t(`2 Pick Up + 1 Remove`,`2 Pick Up + 1 Remove`)],
-          ['18',t('red × 90','đỏ × 90'),'965',t(`2 h unlimited lives`,`2 giờ tim vô hạn`)],
-          ['19',t('blue × 90','xanh × 90'),'1,055',t(`600 coins`,`600 xu`)],
-          ['20',t('red × 95','đỏ × 95'),'1,150',t(`★ Grand chest: 2,000 coins + 3 of each booster`,`★ Rương lớn: 2.000 xu + mỗi loại booster 3 cái`)]
+          ['1',t('light blue × 10','xanh nhạt × 10'),'10',t(`50 coins`,`50 xu`)],
+          ['2',t('red × 15','đỏ × 15'),'25',t(`1 Pick Up`,`1 Pick Up`)],
+          ['3',t('yellow × 20','vàng × 20'),'45',t(`100 coins`,`100 xu`)],
+          ['4',t('purple × 25','tím × 25'),'70',t(`1 Remove`,`1 Remove`)],
+          ['5',t('green × 30','xanh lá × 30'),'100',t(`★ 30 min unlimited lives + 200 coins`,`★ 30 phút tim vô hạn + 200 xu`)],
+          ['6',t('white × 40','trắng × 40'),'140',t(`150 coins`,`150 xu`)],
+          ['7',t('blue × 45','xanh dương × 45'),'185',t(`1 Pick Up`,`1 Pick Up`)],
+          ['8',t('dark blue × 50','xanh đậm × 50'),'235',t(`1 Tornado`,`1 Tornado`)],
+          ['9',t('orange × 50','cam × 50'),'285',t(`250 coins`,`250 xu`)],
+          ['10',t('brown × 55','nâu × 55'),'340',t(`★ 1 Pick Up + 1 Remove + 1 Tornado + 300 coins`,`★ 1 Pick Up + 1 Remove + 1 Tornado + 300 xu`)],
+          ['11',t('red × 65','đỏ × 65'),'405',t(`300 coins`,`300 xu`)],
+          ['12',t('green × 70','xanh lá × 70'),'475',t(`2 Pick Up`,`2 Pick Up`)],
+          ['13',t('orange × 70','cam × 70'),'545',t(`1 h unlimited lives`,`1 giờ tim vô hạn`)],
+          ['14',t('dark blue × 75','xanh đậm × 75'),'620',t(`2 Remove`,`2 Remove`)],
+          ['15',t('brown × 80','nâu × 80'),'700',t(`★ 2 Tornado + 500 coins`,`★ 2 Tornado + 500 xu`)],
+          ['16',t('yellow × 85','vàng × 85'),'785',t(`400 coins`,`400 xu`)],
+          ['17',t('blue × 90','xanh dương × 90'),'875',t(`2 Pick Up + 1 Remove`,`2 Pick Up + 1 Remove`)],
+          ['18',t('pink × 90','hồng × 90'),'965',t(`2 h unlimited lives`,`2 giờ tim vô hạn`)],
+          ['19',t('white × 90','trắng × 90'),'1,055',t(`600 coins`,`600 xu`)],
+          ['20',t('light blue × 95','xanh nhạt × 95'),'1,150',t(`★ Grand chest: 2,000 coins + 3 of each booster`,`★ Rương lớn: 2.000 xu + mỗi loại booster 3 cái`)]
         ],'compact')+`</div>`+
         `<div data-ce-list="hard">`+
         table(t('Hard set milestones','Các mốc bộ Khó'),[t('Milestone','Mốc'),t('Hard: bricks needed','Khó: gạch cần'),t('Total','Cộng dồn'),t('Reward','Phần thưởng')],[
-          ['1',t('blue × 15','xanh × 15'),'15',t(`100 coins`,`100 xu`)],
-          ['2',t('purple × 25','tím × 25'),'40',t(`1 Pick Up`,`1 Pick Up`)],
-          ['3',t('yellow × 30','vàng × 30'),'70',t(`1 Remove`,`1 Remove`)],
-          ['4',t('blue × 40','xanh × 40'),'110',t(`200 coins`,`200 xu`)],
-          ['5',t('red × 50','đỏ × 50'),'160',t(`★ 1 h unlimited lives + 400 coins`,`★ 1 giờ tim vô hạn + 400 xu`)],
-          ['6',t('yellow × 60','vàng × 60'),'220',t(`300 coins`,`300 xu`)],
-          ['7',t('blue × 70','xanh × 70'),'290',t(`2 Pick Up`,`2 Pick Up`)],
-          ['8',t('red × 75','đỏ × 75'),'365',t(`1 Tornado`,`1 Tornado`)],
-          ['9',t('blue × 80','xanh × 80'),'445',t(`400 coins`,`400 xu`)],
-          ['10',t('red × 85','đỏ × 85'),'530',t(`★ 2 of each booster + 500 coins`,`★ mỗi loại booster 2 cái + 500 xu`)],
-          ['11',t('yellow × 100','vàng × 100'),'630',t(`500 coins`,`500 xu`)],
-          ['12',t('purple × 105','tím × 105'),'735',t(`2 Remove`,`2 Remove`)],
-          ['13',t('red × 110','đỏ × 110'),'845',t(`2 h unlimited lives`,`2 giờ tim vô hạn`)],
-          ['14',t('yellow × 115','vàng × 115'),'960',t(`2 Tornado`,`2 Tornado`)],
-          ['15',t('purple × 120','tím × 120'),'1,080',t(`★ 3 Pick Up + 2 Remove + 1,000 coins`,`★ 3 Pick Up + 2 Remove + 1.000 xu`)],
-          ['16',t('red × 140','đỏ × 140'),'1,220',t(`700 coins`,`700 xu`)],
-          ['17',t('purple × 145','tím × 145'),'1,365',t(`3 Pick Up + 2 Remove`,`3 Pick Up + 2 Remove`)],
-          ['18',t('yellow × 150','vàng × 150'),'1,515',t(`3 h unlimited lives`,`3 giờ tim vô hạn`)],
-          ['19',t('purple × 150','tím × 150'),'1,665',t(`1,000 coins`,`1.000 xu`)],
-          ['20',t('blue × 155','xanh × 155'),'1,820',t(`★ Grand chest: 4,000 coins + 5 of each booster`,`★ Rương lớn: 4.000 xu + mỗi loại booster 5 cái`)]
+          ['1',t('white × 15','trắng × 15'),'15',t(`100 coins`,`100 xu`)],
+          ['2',t('yellow × 25','vàng × 25'),'40',t(`1 Pick Up`,`1 Pick Up`)],
+          ['3',t('brown × 30','nâu × 30'),'70',t(`1 Remove`,`1 Remove`)],
+          ['4',t('orange × 40','cam × 40'),'110',t(`200 coins`,`200 xu`)],
+          ['5',t('blue × 50','xanh dương × 50'),'160',t(`★ 1 h unlimited lives + 400 coins`,`★ 1 giờ tim vô hạn + 400 xu`)],
+          ['6',t('red × 60','đỏ × 60'),'220',t(`300 coins`,`300 xu`)],
+          ['7',t('purple × 70','tím × 70'),'290',t(`2 Pick Up`,`2 Pick Up`)],
+          ['8',t('yellow × 75','vàng × 75'),'365',t(`1 Tornado`,`1 Tornado`)],
+          ['9',t('pink × 80','hồng × 80'),'445',t(`400 coins`,`400 xu`)],
+          ['10',t('dark blue × 85','xanh đậm × 85'),'530',t(`★ 2 of each booster + 500 coins`,`★ mỗi loại booster 2 cái + 500 xu`)],
+          ['11',t('green × 100','xanh lá × 100'),'630',t(`500 coins`,`500 xu`)],
+          ['12',t('light blue × 105','xanh nhạt × 105'),'735',t(`2 Remove`,`2 Remove`)],
+          ['13',t('white × 110','trắng × 110'),'845',t(`2 h unlimited lives`,`2 giờ tim vô hạn`)],
+          ['14',t('blue × 115','xanh dương × 115'),'960',t(`2 Tornado`,`2 Tornado`)],
+          ['15',t('orange × 120','cam × 120'),'1,080',t(`★ 3 Pick Up + 2 Remove + 1,000 coins`,`★ 3 Pick Up + 2 Remove + 1.000 xu`)],
+          ['16',t('brown × 140','nâu × 140'),'1,220',t(`700 coins`,`700 xu`)],
+          ['17',t('red × 145','đỏ × 145'),'1,365',t(`3 Pick Up + 2 Remove`,`3 Pick Up + 2 Remove`)],
+          ['18',t('green × 150','xanh lá × 150'),'1,515',t(`3 h unlimited lives`,`3 giờ tim vô hạn`)],
+          ['19',t('light blue × 150','xanh nhạt × 150'),'1,665',t(`1,000 coins`,`1.000 xu`)],
+          ['20',t('dark blue × 155','xanh đậm × 155'),'1,820',t(`★ Grand chest: 4,000 coins + 5 of each booster`,`★ Rương lớn: 4.000 xu + mỗi loại booster 5 cái`)]
         ],'compact')+`</div>`+
         ul([
-          t(`Each set has its own color order. Each color appears 5 times per set, never twice in a row. At the same milestone number, the 3 sets always ask for different colors.`,`Mỗi bộ có thứ tự màu riêng. Mỗi màu xuất hiện 5 lần trong một bộ, không bao giờ 2 lần liền nhau. Ở cùng một số mốc, 3 bộ luôn yêu cầu màu khác nhau.`),
+          t(`Every set uses all 11 colors of the game (3.1). Each set has its own color order.`,`Mỗi bộ dùng đủ 11 màu của game (mục 3.1). Mỗi bộ có thứ tự màu riêng.`),
+          t(`Pink and Purple appear once per set, because they show up in fewer levels (about 10 of levels 18–40). The other 9 colors appear twice, at least 4 milestones apart.`,`Hồng và Tím xuất hiện 1 lần mỗi bộ, vì hai màu này có trong ít màn hơn (khoảng 10 trong các màn 18–40). 9 màu còn lại xuất hiện 2 lần, cách nhau ít nhất 4 mốc.`),
+          t(`A color never comes twice in a row. At the same milestone number, the 3 sets always ask for different colors.`,`Một màu không bao giờ lặp 2 mốc liền nhau. Ở cùng một số mốc, 3 bộ luôn yêu cầu màu khác nhau.`),
           t(`The number of bricks needed grows fast in the Hook phase, then slowly. The last 5 milestones stay close together so the end does not feel like a wall.`,`Số gạch cần tăng nhanh ở giai đoạn Mồi, sau đó tăng chậm. 5 mốc cuối gần nhau để đoạn cuối không thành bức tường.`)
         ]))+
       panel(t('Claim and next milestone','Nhận thưởng và sang mốc tiếp theo'),ul([
@@ -2117,6 +2119,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('25 Dec 2026, Collection Event colors','25/12/2026, màu của Collection Event'),
+      ent(t('Collection Event','Collection Event'),ul([
+        t(`The 3 milestone sets now use all 11 colors (they had only the 4 Jelly Smash colors). Pink and Purple once per set, the others twice. Updated 7.3 and remote config.`,`3 bộ mốc giờ dùng đủ 11 màu (trước chỉ có 4 màu của Jelly Smash). Hồng và Tím 1 lần mỗi bộ, các màu khác 2 lần. Cập nhật 7.3 và cấu hình từ xa.`),
+        t(`Brick counts and rewards unchanged. Added the bricks per level measured on levels 18–40.`,`Giữ nguyên số gạch và phần thưởng. Thêm số gạch mỗi màn đo trên màn 18–40.`)
+      ])))+
     day(t('4 Dec 2026, warehouse replaces the train','04/12/2026, nhà kho thay xe lửa'),
       ent(t('Core rules','Luật chơi chính'),ul([
         t(`Removed the brick train. Miners now carry bricks into a warehouse in the middle, right under the wall, walk in and disappear.`,`Bỏ xe lửa chở gạch. Thợ mỏ giờ mang gạch vào nhà kho ở giữa, ngay dưới tường, đi vào và biến mất.`),
