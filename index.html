@@ -1995,6 +1995,7 @@ function view(l){
           t(`<b>How a target is set:</b> bricks needed = average bricks of that color per level × 5 (max streak) × the wins that milestone should take. So a rare color asks for fewer bricks, and every milestone costs about the same effort.`,`<b>Cách đặt target:</b> số gạch cần = số gạch trung bình của màu đó mỗi màn × 5 (streak tối đa) × số màn thắng dành cho mốc đó. Màu hiếm cần ít gạch hơn, nên mốc nào cũng tốn công gần như nhau.`),
           t(`<b>Wins planned at ×5 for the whole set:</b> Easy 11, Medium 31, Hard 80. Shared out with the old milestone shape: fast in the Hook phase, then slower.`,`<b>Số màn thắng ở ×5 cho cả bộ:</b> Dễ 11, Trung bình 31, Khó 80. Chia theo hình dạng cũ của các mốc: nhanh ở giai đoạn Mồi, rồi chậm dần.`),
           t(`<b>Checked by simulation:</b> 8,000 events per row. The player wins 80% of attempts (a loss resets the streak to ×1), plays levels 21–40 in order, and wins the same number of levels each day for the 72 h.`,`<b>Kiểm tra bằng mô phỏng:</b> 8.000 sự kiện mỗi dòng. Người chơi thắng 80% số lượt (thua thì streak về ×1), chơi màn 21–40 theo thứ tự, và thắng số màn như nhau mỗi ngày trong 72 giờ.`)+' '+inf,
+          t(`Each milestone gives exactly 1 reward: coins, one booster type, or unlimited lives. No bundles or chests.`,`Mỗi mốc chỉ cho đúng 1 phần thưởng: xu, một loại booster, hoặc tim vô hạn. Không có quà gộp hay rương.`),
           t(`4 phases of 5 milestones in every set. Every 5th milestone (★) is a peak reward, worth about as much as the 4 before it, so the player always sees a big goal close by.`,`Mỗi bộ có 4 giai đoạn, mỗi giai đoạn 5 mốc. Mỗi mốc thứ 5 (★) là phần thưởng đỉnh, giá trị gần bằng 4 mốc trước cộng lại, để người chơi luôn thấy một mục tiêu lớn ở gần.`),
           t(`Coin values used: 1 win = 40 coins; Pick Up ≈ 300, Remove ≈ 400, Tornado ≈ 500 coins each (3 for 900 / 1,200 / 1,500 in the shop, see 5).`,`Giá trị quy đổi: 1 màn thắng = 40 xu; Pick Up ≈ 300, Remove ≈ 400, Tornado ≈ 500 xu mỗi cái (cửa hàng bán 3 cái giá 900 / 1.200 / 1.500, xem mục 5).`)
         ])+
@@ -2002,12 +2003,12 @@ function view(l){
           [t('Hook','Mồi'),'1–5','460 / 890 / 2,390',t('Fast first claims. Teach claim and streak. Peak: unlimited lives.','Nhận thưởng nhanh. Dạy cách nhận thưởng và streak. Đỉnh: tim vô hạn.')],
           [t('Habit','Thói quen'),'6–10','1,175 / 3,390 / 7,630',t('Bring the player back each day. Milestone 10 = the 50% line for the next set.','Kéo người chơi quay lại mỗi ngày. Mốc 10 = vạch 50% để chọn bộ mốc sau.')],
           [t('Push','Bứt tốc'),'11–15','2,305 / 6,920 / 18,690',t('Make the streak matter. Bigger boosters and longer lives.','Làm streak có giá trị. Booster nhiều hơn, tim vô hạn lâu hơn.')],
-          [t('Chase','Về đích'),'16–20','4,175 / 11,930 / 32,850',t('Long goal for the top players. Peak: chest.','Mục tiêu dài cho người chơi giỏi. Đỉnh: rương.')]
+          [t('Chase','Về đích'),'16–20','4,175 / 11,930 / 32,850',t('Long goal for the top players. Peak: the biggest coin reward.','Mục tiêu dài cho người chơi giỏi. Đỉnh: phần thưởng xu lớn nhất.')]
         ],'compact')+
         table(t('Collection Event set totals','Tổng thưởng của từng bộ'),[t('Set','Bộ'),t('Bricks','Gạch'),t('Coins','Xu'),t('Boosters','Booster'),t('Unlimited lives','Tim vô hạn'),t('Value in coins','Giá trị quy ra xu')],[
-          [t('Easy','Dễ'),'4,175','2,480','5 Pick Up, 4 Remove, 3 Tornado',t('1 h 45 min','1 giờ 45 phút'),'≈ 7,100'],
-          [t('Medium','Trung bình'),'11,930','4,850','10 Pick Up, 8 Remove, 7 Tornado',t('3 h 30 min','3 giờ 30 phút'),'≈ 14,600'],
-          [t('Hard','Khó'),'32,850','9,100','16 Pick Up, 14 Remove, 10 Tornado',t('6 h','6 giờ'),'≈ 24,500']
+          [t('Easy','Dễ'),'4,175','4,230','3 Pick Up, 4 Remove, 2 Tornado',t('2 h','2 giờ'),'≈ 7,700'],
+          [t('Medium','Trung bình'),'11,930','8,850','7 Pick Up, 3 Remove, 4 Tornado',t('4 h','4 giờ'),'≈ 14,200'],
+          [t('Hard','Khó'),'32,850','16,200','8 Pick Up, 3 Remove, 8 Tornado',t('7 h','7 giờ'),'≈ 23,800']
         ],'compact')+
         table(t('Chance to finish all 20 milestones','Tỉ lệ hoàn thành cả 20 mốc'),[t('Levels won per day','Số màn thắng mỗi ngày'),t('Easy','Dễ'),t('Medium','Trung bình'),t('Hard','Khó')],[
           ['10',t('0% (13.9)','0% (13,9)'),t('0% (10.2)','0% (10,2)'),t('0% (6.9)','0% (6,9)')],
@@ -2030,22 +2031,22 @@ function view(l){
           ['2',t('white × 55','trắng × 55'),'85',t(`1 Pick Up`,`1 Pick Up`)],
           ['3',t('light blue × 150','xanh nhạt × 150'),'235',t(`50 coins`,`50 xu`)],
           ['4',t('brown × 65','nâu × 65'),'300',t(`75 coins`,`75 xu`)],
-          ['5',t('dark blue × 160','xanh đậm × 160'),'460',t(`★ 15 min unlimited lives + 100 coins`,`★ 15 phút tim vô hạn + 100 xu`)],
+          ['5',t('dark blue × 160','xanh đậm × 160'),'460',t(`★ 30 min unlimited lives`,`★ 30 phút tim vô hạn`)],
           ['6',t('green × 130','xanh lá × 130'),'590',t(`75 coins`,`75 xu`)],
           ['7',t('pink × 75','hồng × 75'),'665',t(`1 Remove`,`1 Remove`)],
           ['8',t('orange × 160','cam × 160'),'825',t(`100 coins`,`100 xu`)],
           ['9',t('dark blue × 260','xanh đậm × 260'),'1,085',t(`1 Pick Up`,`1 Pick Up`)],
-          ['10',t('purple × 90','tím × 90'),'1,175',t(`★ 1 Tornado + 150 coins`,`★ 1 Tornado + 150 xu`)],
+          ['10',t('purple × 90','tím × 90'),'1,175',t(`★ 2 Tornado`,`★ 2 Tornado`)],
           ['11',t('yellow × 200','vàng × 200'),'1,375',t(`150 coins`,`150 xu`)],
           ['12',t('red × 210','đỏ × 210'),'1,585',t(`1 Pick Up`,`1 Pick Up`)],
           ['13',t('blue × 260','xanh dương × 260'),'1,845',t(`30 min unlimited lives`,`30 phút tim vô hạn`)],
           ['14',t('brown × 200','nâu × 200'),'2,045',t(`1 Remove`,`1 Remove`)],
-          ['15',t('green × 260','xanh lá × 260'),'2,305',t(`★ 1 Tornado + 250 coins`,`★ 1 Tornado + 250 xu`)],
+          ['15',t('green × 260','xanh lá × 260'),'2,305',t(`★ 750 coins`,`★ 750 xu`)],
           ['16',t('light blue × 630','xanh nhạt × 630'),'2,935',t(`200 coins`,`200 xu`)],
-          ['17',t('white × 330','trắng × 330'),'3,265',t(`1 Pick Up + 1 Remove`,`1 Pick Up + 1 Remove`)],
+          ['17',t('white × 330','trắng × 330'),'3,265',t(`2 Remove`,`2 Remove`)],
           ['18',t('yellow × 270','vàng × 270'),'3,535',t(`1 h unlimited lives`,`1 giờ tim vô hạn`)],
           ['19',t('orange × 290','cam × 290'),'3,825',t(`300 coins`,`300 xu`)],
-          ['20',t('blue × 350','xanh dương × 350'),'4,175',t(`★ Chest: 1,000 coins + 1 of each booster`,`★ Rương: 1.000 xu + mỗi loại booster 1 cái`)]
+          ['20',t('blue × 350','xanh dương × 350'),'4,175',t(`★ 2,500 coins`,`★ 2.500 xu`)]
         ],'compact')+`</div>`+
         `<div data-ce-list="medium">`+
         table(t('Medium set milestones','Các mốc bộ Trung bình'),[t('Milestone','Mốc'),t('Medium: bricks needed','Trung bình: gạch cần'),t('Total','Cộng dồn'),t('Reward','Phần thưởng')],[
@@ -2053,22 +2054,22 @@ function view(l){
           ['2',t('red × 130','đỏ × 130'),'340',t(`1 Pick Up`,`1 Pick Up`)],
           ['3',t('yellow × 170','vàng × 170'),'510',t(`100 coins`,`100 xu`)],
           ['4',t('purple × 110','tím × 110'),'620',t(`1 Remove`,`1 Remove`)],
-          ['5',t('green × 270','xanh lá × 270'),'890',t(`★ 30 min unlimited lives + 200 coins`,`★ 30 phút tim vô hạn + 200 xu`)],
+          ['5',t('green × 270','xanh lá × 270'),'890',t(`★ 1 h unlimited lives`,`★ 1 giờ tim vô hạn`)],
           ['6',t('white × 420','trắng × 420'),'1,310',t(`150 coins`,`150 xu`)],
           ['7',t('blue × 470','xanh dương × 470'),'1,780',t(`1 Pick Up`,`1 Pick Up`)],
           ['8',t('dark blue × 740','xanh đậm × 740'),'2,520',t(`1 Tornado`,`1 Tornado`)],
           ['9',t('orange × 460','cam × 460'),'2,980',t(`250 coins`,`250 xu`)],
-          ['10',t('brown × 410','nâu × 410'),'3,390',t(`★ 1 Pick Up + 1 Remove + 1 Tornado + 300 coins`,`★ 1 Pick Up + 1 Remove + 1 Tornado + 300 xu`)],
+          ['10',t('brown × 410','nâu × 410'),'3,390',t(`★ 3 Tornado`,`★ 3 Tornado`)],
           ['11',t('red × 550','đỏ × 550'),'3,940',t(`300 coins`,`300 xu`)],
           ['12',t('green × 630','xanh lá × 630'),'4,570',t(`2 Pick Up`,`2 Pick Up`)],
           ['13',t('orange × 640','cam × 640'),'5,210',t(`1 h unlimited lives`,`1 giờ tim vô hạn`)],
           ['14',t('dark blue × 1,110','xanh đậm × 1.110'),'6,320',t(`2 Remove`,`2 Remove`)],
-          ['15',t('brown × 600','nâu × 600'),'6,920',t(`★ 2 Tornado + 500 coins`,`★ 2 Tornado + 500 xu`)],
+          ['15',t('brown × 600','nâu × 600'),'6,920',t(`★ 1,500 coins`,`★ 1.500 xu`)],
           ['16',t('yellow × 730','vàng × 730'),'7,650',t(`400 coins`,`400 xu`)],
-          ['17',t('blue × 940','xanh dương × 940'),'8,590',t(`2 Pick Up + 1 Remove`,`2 Pick Up + 1 Remove`)],
+          ['17',t('blue × 940','xanh dương × 940'),'8,590',t(`3 Pick Up`,`3 Pick Up`)],
           ['18',t('pink × 430','hồng × 430'),'9,020',t(`2 h unlimited lives`,`2 giờ tim vô hạn`)],
           ['19',t('white × 940','trắng × 940'),'9,960',t(`600 coins`,`600 xu`)],
-          ['20',t('light blue × 1,970','xanh nhạt × 1.970'),'11,930',t(`★ Grand chest: 2,000 coins + 3 of each booster`,`★ Rương lớn: 2.000 xu + mỗi loại booster 3 cái`)]
+          ['20',t('light blue × 1,970','xanh nhạt × 1.970'),'11,930',t(`★ 5,500 coins`,`★ 5.500 xu`)]
         ],'compact')+`</div>`+
         `<div data-ce-list="hard">`+
         table(t('Hard set milestones','Các mốc bộ Khó'),[t('Milestone','Mốc'),t('Hard: bricks needed','Khó: gạch cần'),t('Total','Cộng dồn'),t('Reward','Phần thưởng')],[
@@ -2076,22 +2077,22 @@ function view(l){
           ['2',t('yellow × 330','vàng × 330'),'600',t(`1 Pick Up`,`1 Pick Up`)],
           ['3',t('brown × 390','nâu × 390'),'990',t(`1 Remove`,`1 Remove`)],
           ['4',t('orange × 590','cam × 590'),'1,580',t(`200 coins`,`200 xu`)],
-          ['5',t('blue × 810','xanh dương × 810'),'2,390',t(`★ 1 h unlimited lives + 400 coins`,`★ 1 giờ tim vô hạn + 400 xu`)],
+          ['5',t('blue × 810','xanh dương × 810'),'2,390',t(`★ 2 h unlimited lives`,`★ 2 giờ tim vô hạn`)],
           ['6',t('red × 880','đỏ × 880'),'3,270',t(`300 coins`,`300 xu`)],
           ['7',t('purple × 530','tím × 530'),'3,800',t(`2 Pick Up`,`2 Pick Up`)],
           ['8',t('yellow × 1,110','vàng × 1.110'),'4,910',t(`1 Tornado`,`1 Tornado`)],
           ['9',t('pink × 620','hồng × 620'),'5,530',t(`400 coins`,`400 xu`)],
-          ['10',t('dark blue × 2,100','xanh đậm × 2.100'),'7,630',t(`★ 2 of each booster + 500 coins`,`★ mỗi loại booster 2 cái + 500 xu`)],
+          ['10',t('dark blue × 2,100','xanh đậm × 2.100'),'7,630',t(`★ 5 Tornado`,`★ 5 Tornado`)],
           ['11',t('green × 1,520','xanh lá × 1.520'),'9,150',t(`500 coins`,`500 xu`)],
           ['12',t('light blue × 3,740','xanh nhạt × 3.740'),'12,890',t(`2 Remove`,`2 Remove`)],
           ['13',t('white × 1,880','trắng × 1.880'),'14,770',t(`2 h unlimited lives`,`2 giờ tim vô hạn`)],
           ['14',t('blue × 2,020','xanh dương × 2.020'),'16,790',t(`2 Tornado`,`2 Tornado`)],
-          ['15',t('orange × 1,900','cam × 1.900'),'18,690',t(`★ 3 Pick Up + 2 Remove + 1,000 coins`,`★ 3 Pick Up + 2 Remove + 1.000 xu`)],
+          ['15',t('orange × 1,900','cam × 1.900'),'18,690',t(`★ 3,000 coins`,`★ 3.000 xu`)],
           ['16',t('brown × 1,640','nâu × 1.640'),'20,330',t(`700 coins`,`700 xu`)],
-          ['17',t('red × 1,980','đỏ × 1.980'),'22,310',t(`3 Pick Up + 2 Remove`,`3 Pick Up + 2 Remove`)],
+          ['17',t('red × 1,980','đỏ × 1.980'),'22,310',t(`5 Pick Up`,`5 Pick Up`)],
           ['18',t('green × 2,100','xanh lá × 2.100'),'24,410',t(`3 h unlimited lives`,`3 giờ tim vô hạn`)],
           ['19',t('light blue × 4,810','xanh nhạt × 4.810'),'29,220',t(`1,000 coins`,`1.000 xu`)],
-          ['20',t('dark blue × 3,630','xanh đậm × 3.630'),'32,850',t(`★ Grand chest: 4,000 coins + 5 of each booster`,`★ Rương lớn: 4.000 xu + mỗi loại booster 5 cái`)]
+          ['20',t('dark blue × 3,630','xanh đậm × 3.630'),'32,850',t(`★ 10,000 coins`,`★ 10.000 xu`)]
         ],'compact')+`</div>`+
         ul([
           t(`Every set uses all 11 colors of the game (3.1). Each set has its own color order.`,`Mỗi bộ dùng đủ 11 màu của game (mục 3.1). Mỗi bộ có thứ tự màu riêng.`),
@@ -2131,6 +2132,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('25 Dec 2026, one reward per milestone','25/12/2026, mỗi mốc 1 phần thưởng'),
+      ent(t('Collection Event','Collection Event'),ul([
+        t(`Every milestone now gives 1 reward. Bundles and chests became one item of about the same coin value (milestones 5, 10, 15, 17 and 20 of each set).`,`Mỗi mốc giờ chỉ cho 1 phần thưởng. Quà gộp và rương đổi thành một món có giá trị xu gần tương đương (mốc 5, 10, 15, 17 và 20 của mỗi bộ).`),
+        t(`Updated the set totals table.`,`Cập nhật bảng tổng thưởng của từng bộ.`)
+      ])))+
     day(t('25 Dec 2026, Collection Event targets','25/12/2026, target Collection Event'),
       ent(t('Collection Event','Collection Event'),ul([
         t(`New brick targets for every milestone, from the average bricks of each color in levels 21–40 and the ×5 streak. Set totals: Easy 4,175, Medium 11,930, Hard 32,850.`,`Target gạch mới cho mọi mốc, tính từ số gạch trung bình của từng màu ở màn 21–40 và streak ×5. Tổng mỗi bộ: Dễ 4.175, Trung bình 11.930, Khó 32.850.`),
